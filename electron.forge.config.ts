@@ -1,7 +1,7 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { VitePlugin } from '@electron-forge/plugin-vite';
-import { FuseV1Options, FuseVersion } from 'electron-fuses';
+import { FuseV1Options, FuseVersion } from '@electron/fuses';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -10,7 +10,7 @@ const config: ForgeConfig = {
     executableName: 'easy-agents',
   },
   rebuildConfig: {
-    onlyModules: ['better-sqlite3', 'node-pty'],
+    onlyModules: ['better-sqlite3'],
   },
   makers: [
     {
@@ -21,6 +21,7 @@ const config: ForgeConfig = {
     },
     {
       name: '@electron-forge/maker-zip',
+      config: {},
       platforms: ['darwin', 'linux'],
     },
     {

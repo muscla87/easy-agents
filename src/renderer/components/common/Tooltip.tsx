@@ -9,7 +9,7 @@ interface TooltipProps {
 export function Tooltip({ content, children, placement = 'top' }: TooltipProps): React.ReactElement {
   const [visible, setVisible] = useState(false);
   const tooltipId = useId();
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const show = () => {
     timeoutRef.current = setTimeout(() => setVisible(true), 300);

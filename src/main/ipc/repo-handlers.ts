@@ -5,7 +5,6 @@ import * as repoDao from '../storage/repository-dao.js';
 import type {
   IpcError,
   RepoRegisterArgs,
-  RepoRegisterResult,
   RepoRenameArgs,
   RepoRemoveArgs,
   RepoListResult,

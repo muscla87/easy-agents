@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { getDatabase } from '../database.js';
+import { getDatabase } from './database.js';
 import type { Workspace, WorkspaceStatus } from '../../shared/types/entities.js';
 
 interface WorkspaceRow {
