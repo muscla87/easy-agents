@@ -1,5 +1,6 @@
-import { ipcMain, BrowserWindow, app } from 'electron';
+import { BrowserWindow, app } from 'electron';
 import { execFileSync } from 'child_process';
+import { handle } from './registry.js';
 import type { SetupStatus, SetupStatusChangedEvent } from '@shared/types/index.js';
 
 export function checkSetupStatus(): SetupStatus {
@@ -69,7 +70,7 @@ export function checkSetupStatus(): SetupStatus {
 }
 
 export function registerSetupHandlers(): void {
-  ipcMain.handle('setup:check', () => checkSetupStatus());
+  handle('setup:check', () => checkSetupStatus());
 
   let lastStatusJson = JSON.stringify(checkSetupStatus());
   const intervalId = setInterval(() => {

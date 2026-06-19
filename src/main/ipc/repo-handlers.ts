@@ -1,6 +1,6 @@
-import { ipcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import { handle } from './registry.js';
 import * as repoDao from '../storage/repository-dao.js';
 import type {
   IpcError,
@@ -57,14 +57,14 @@ export async function handleRepoRemove(args: RepoRemoveArgs): Promise<void> {
 }
 
 export function registerRepoHandlers(): void {
-  ipcMain.handle('repo:register', (_event, args: RepoRegisterArgs) =>
+  handle('repo:register', (_event, args: RepoRegisterArgs) =>
     handleRepoRegister(args),
   );
-  ipcMain.handle('repo:list', () => handleRepoList());
-  ipcMain.handle('repo:rename', (_event, args: RepoRenameArgs) =>
+  handle('repo:list', () => handleRepoList());
+  handle('repo:rename', (_event, args: RepoRenameArgs) =>
     handleRepoRename(args),
   );
-  ipcMain.handle('repo:remove', (_event, args: RepoRemoveArgs) =>
+  handle('repo:remove', (_event, args: RepoRemoveArgs) =>
     handleRepoRemove(args),
   );
 }

@@ -2,6 +2,7 @@
 import Database from 'better-sqlite3';
 import { app } from 'electron';
 import path from 'path';
+import os from 'os';
 
 let db: Database.Database | null = null;
 
@@ -24,8 +25,12 @@ export function getDatabase(): Database.Database {
 export function initDatabase(): Database.Database {
   if (db) return db;
 
-  const userDataPath = app.getPath('userData');
-  const dbPath = path.join(userDataPath, 'easy-agents.db');
+  // Under E2E (EASY_AGENTS_TEST=1) use a unique throwaway database per launch
+  // so each test starts from a clean schema and state never leaks between runs.
+  const dbPath =
+    process.env.EASY_AGENTS_TEST === '1'
+      ? path.join(os.tmpdir(), `easy-agents-e2e-${process.pid}-${Date.now()}.db`)
+      : path.join(app.getPath('userData'), 'easy-agents.db');
 
   db = new Database(dbPath);
 

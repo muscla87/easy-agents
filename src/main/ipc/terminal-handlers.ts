@@ -1,5 +1,6 @@
-import { ipcMain, BrowserWindow } from 'electron';
+import { BrowserWindow } from 'electron';
 import fs from 'fs';
+import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as sessionLogDao from '../storage/session-log-dao.js';
 import * as ptyManager from '../terminal/pty-manager.js';
@@ -97,19 +98,19 @@ export async function handleTerminalGetHistory(
 }
 
 export function registerTerminalHandlers(mainWindow: BrowserWindow): void {
-  ipcMain.handle('terminal:start', (_event, args: TerminalStartArgs) =>
+  handle('terminal:start', (_event, args: TerminalStartArgs) =>
     handleTerminalStart(args, mainWindow),
   );
-  ipcMain.handle('terminal:input', (_event, args: TerminalInputArgs) =>
+  handle('terminal:input', (_event, args: TerminalInputArgs) =>
     handleTerminalInput(args),
   );
-  ipcMain.handle('terminal:resize', (_event, args: TerminalResizeArgs) =>
+  handle('terminal:resize', (_event, args: TerminalResizeArgs) =>
     handleTerminalResize(args),
   );
-  ipcMain.handle('terminal:kill', (_event, args: TerminalKillArgs) =>
+  handle('terminal:kill', (_event, args: TerminalKillArgs) =>
     handleTerminalKill(args),
   );
-  ipcMain.handle('terminal:getHistory', (_event, args: TerminalGetHistoryArgs) =>
+  handle('terminal:getHistory', (_event, args: TerminalGetHistoryArgs) =>
     handleTerminalGetHistory(args),
   );
 }

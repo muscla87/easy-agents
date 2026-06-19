@@ -34,45 +34,71 @@ import type {
 
 type EventHandler<T> = (payload: T) => void;
 
+type IpcEnvelope<T> =
+  | { ok: true; value: T }
+  | { ok: false; error: { code: string; message: string; detail?: unknown } };
+
+/**
+ * Invokes an IPC channel and unwraps the {@link IpcEnvelope} returned by the
+ * main-process `handle` wrapper. A failed result is re-thrown as an Error that
+ * carries the original `code` and `detail`, so renderer code can branch on
+ * `err.code` (Electron would otherwise collapse a thrown error object to the
+ * string "[object Object]").
+ */
+async function invoke<T>(channel: string, args?: unknown): Promise<T> {
+  const res = (await ipcRenderer.invoke(channel, args)) as IpcEnvelope<T> | T;
+  if (res !== null && typeof res === 'object' && 'ok' in res) {
+    if (res.ok) return res.value;
+    const err = new Error(res.error.message) as Error & {
+      code?: string;
+      detail?: unknown;
+    };
+    err.code = res.error.code;
+    err.detail = res.error.detail;
+    throw err;
+  }
+  return res;
+}
+
 const api = {
   // ── Repository ────────────────────────────────────────────────────────────
   repo: {
     register: (args: RepoRegisterArgs): Promise<RepoRegisterResult> =>
-      ipcRenderer.invoke('repo:register', args),
+      invoke('repo:register', args),
     list: (): Promise<RepoListResult> =>
-      ipcRenderer.invoke('repo:list'),
+      invoke('repo:list'),
     rename: (args: RepoRenameArgs): Promise<RepoRenameResult> =>
-      ipcRenderer.invoke('repo:rename', args),
+      invoke('repo:rename', args),
     remove: (args: RepoRemoveArgs): Promise<void> =>
-      ipcRenderer.invoke('repo:remove', args),
+      invoke('repo:remove', args),
   },
 
   // ── Workspace ─────────────────────────────────────────────────────────────
   workspace: {
     create: (args: WorkspaceCreateArgs): Promise<WorkspaceCreateResult> =>
-      ipcRenderer.invoke('workspace:create', args),
+      invoke('workspace:create', args),
     list: (): Promise<WorkspaceListResult> =>
-      ipcRenderer.invoke('workspace:list'),
+      invoke('workspace:list'),
     setStatus: (args: WorkspaceSetStatusArgs): Promise<WorkspaceSetStatusResult> =>
-      ipcRenderer.invoke('workspace:setStatus', args),
+      invoke('workspace:setStatus', args),
     getPendingChangesCount: (args: WorkspaceGetPendingChangesArgs): Promise<WorkspaceGetPendingChangesResult> =>
-      ipcRenderer.invoke('workspace:getPendingChangesCount', args),
+      invoke('workspace:getPendingChangesCount', args),
     delete: (args: WorkspaceDeleteArgs): Promise<void> =>
-      ipcRenderer.invoke('workspace:delete', args),
+      invoke('workspace:delete', args),
   },
 
   // ── Terminal ──────────────────────────────────────────────────────────────
   terminal: {
     start: (args: TerminalStartArgs): Promise<TerminalStartResult> =>
-      ipcRenderer.invoke('terminal:start', args),
+      invoke('terminal:start', args),
     input: (args: TerminalInputArgs): Promise<void> =>
-      ipcRenderer.invoke('terminal:input', args),
+      invoke('terminal:input', args),
     resize: (args: TerminalResizeArgs): Promise<void> =>
-      ipcRenderer.invoke('terminal:resize', args),
+      invoke('terminal:resize', args),
     getHistory: (args: TerminalGetHistoryArgs): Promise<TerminalGetHistoryResult> =>
-      ipcRenderer.invoke('terminal:getHistory', args),
+      invoke('terminal:getHistory', args),
     kill: (args: TerminalKillArgs): Promise<void> =>
-      ipcRenderer.invoke('terminal:kill', args),
+      invoke('terminal:kill', args),
     onOutput: (handler: EventHandler<TerminalOutputEvent>): (() => void) => {
       const listener = (_: Electron.IpcRendererEvent, payload: TerminalOutputEvent) => handler(payload);
       ipcRenderer.on('terminal:output', listener);
@@ -88,9 +114,9 @@ const api = {
   // ── Diff ──────────────────────────────────────────────────────────────────
   diff: {
     getUncommitted: (args: DiffGetUncommittedArgs): Promise<DiffGetUncommittedResult> =>
-      ipcRenderer.invoke('diff:getUncommitted', args),
+      invoke('diff:getUncommitted', args),
     getBranchDiff: (args: DiffGetBranchDiffArgs): Promise<DiffGetBranchDiffResult> =>
-      ipcRenderer.invoke('diff:getBranchDiff', args),
+      invoke('diff:getBranchDiff', args),
     onChanged: (handler: EventHandler<DiffChangedEvent>): (() => void) => {
       const listener = (_: Electron.IpcRendererEvent, payload: DiffChangedEvent) => handler(payload);
       ipcRenderer.on('diff:changed', listener);
@@ -101,21 +127,21 @@ const api = {
   // ── Comments ──────────────────────────────────────────────────────────────
   comment: {
     add: (args: CommentAddArgs): Promise<CommentAddResult> =>
-      ipcRenderer.invoke('comment:add', args),
+      invoke('comment:add', args),
     listDraft: (args: CommentListDraftArgs): Promise<CommentListDraftResult> =>
-      ipcRenderer.invoke('comment:listDraft', args),
+      invoke('comment:listDraft', args),
     listArchived: (args: CommentListArchivedArgs): Promise<CommentListArchivedResult> =>
-      ipcRenderer.invoke('comment:listArchived', args),
+      invoke('comment:listArchived', args),
     sendAll: (args: CommentSendAllArgs): Promise<CommentSendAllResult> =>
-      ipcRenderer.invoke('comment:sendAll', args),
+      invoke('comment:sendAll', args),
     delete: (args: CommentDeleteArgs): Promise<void> =>
-      ipcRenderer.invoke('comment:delete', args),
+      invoke('comment:delete', args),
   },
 
   // ── Pull Requests ─────────────────────────────────────────────────────────
   pr: {
     fetch: (args: PrFetchArgs): Promise<PrFetchResult> =>
-      ipcRenderer.invoke('pr:fetch', args),
+      invoke('pr:fetch', args),
     onUpdated: (handler: EventHandler<PrUpdatedEvent>): (() => void) => {
       const listener = (_: Electron.IpcRendererEvent, payload: PrUpdatedEvent) => handler(payload);
       ipcRenderer.on('pr:updated', listener);
@@ -126,7 +152,7 @@ const api = {
   // ── Setup ─────────────────────────────────────────────────────────────────
   setup: {
     check: (): Promise<SetupCheckResult> =>
-      ipcRenderer.invoke('setup:check'),
+      invoke('setup:check'),
     onStatusChanged: (handler: EventHandler<SetupStatusChangedEvent>): (() => void) => {
       const listener = (_: Electron.IpcRendererEvent, payload: SetupStatusChangedEvent) => handler(payload);
       ipcRenderer.on('setup:statusChanged', listener);
@@ -137,12 +163,12 @@ const api = {
   // ── Utilities ─────────────────────────────────────────────────────────────
   branchName: {
     generate: (args: BranchNameGenerateArgs): Promise<BranchNameGenerateResult> =>
-      ipcRenderer.invoke('branchName:generate', args),
+      invoke('branchName:generate', args),
   },
 
   fs: {
     listDirectory: (args: FsListDirectoryArgs): Promise<FsListDirectoryResult> =>
-      ipcRenderer.invoke('fs:listDirectory', args),
+      invoke('fs:listDirectory', args),
   },
 };
 

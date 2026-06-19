@@ -15,7 +15,7 @@ import { execSync } from 'child_process';
 
 let testDb: InstanceType<typeof Database>;
 
-vi.mock('../../../src/main/storage/database.js', () => ({
+vi.mock('../../src/main/storage/database.js', () => ({
   getDatabase: vi.fn(() => testDb),
   initDatabase: vi.fn(() => testDb),
   closeDatabase: vi.fn(),
@@ -24,8 +24,8 @@ vi.mock('../../../src/main/storage/database.js', () => ({
 // Electron is already mocked globally via tests/setup.ts — no need to repeat.
 
 // Import the handler *after* the mock is registered so it picks up the mock.
-import { handleWorkspaceCreate } from '../../../src/main/ipc/workspace-handlers.js';
-import { getDatabase } from '../../../src/main/storage/database.js';
+import { handleWorkspaceCreate } from '../../src/main/ipc/workspace-handlers.js';
+import { getDatabase } from '../../src/main/storage/database.js';
 
 // ---------------------------------------------------------------------------
 // Schema

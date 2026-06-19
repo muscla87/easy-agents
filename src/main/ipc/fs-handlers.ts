@@ -1,6 +1,6 @@
-import { ipcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
+import { handle } from './registry.js';
 import type {
   IpcError,
   FsListDirectoryArgs,
@@ -40,7 +40,7 @@ export async function handleFsListDirectory(args: FsListDirectoryArgs): Promise<
 }
 
 export function registerFsHandlers(): void {
-  ipcMain.handle('fs:listDirectory', (_event, args: FsListDirectoryArgs) =>
+  handle('fs:listDirectory', (_event, args: FsListDirectoryArgs) =>
     handleFsListDirectory(args),
   );
 }

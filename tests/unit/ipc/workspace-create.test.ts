@@ -134,13 +134,13 @@ describe('handleWorkspaceCreate – WORKTREE_CREATE_FAILED', () => {
   it('rejects with code WORKTREE_CREATE_FAILED when git worktree add throws', async () => {
     mockRepoDao.list.mockReturnValue([MOCK_REPO]);
 
-    // git branch --list → branch is free
-    mockExec.mockReturnValueOnce('' as unknown as Buffer);
-
-    // git worktree add → throws (non-zero exit)
-    mockExec.mockImplementationOnce(() => {
-      throw new Error('git worktree add failed with exit code 128');
-    });
+    // Handler call order: git branch --list → git rev-parse HEAD → git worktree add
+    mockExec
+      .mockReturnValueOnce('' as unknown as Buffer)          // git branch --list (free)
+      .mockReturnValueOnce('main\n' as unknown as Buffer)    // git rev-parse --abbrev-ref HEAD
+      .mockImplementationOnce(() => {                        // git worktree add → throws
+        throw new Error('git worktree add failed with exit code 128');
+      });
 
     await expect(
       handleWorkspaceCreate({ repositoryId: 'repo-1', branchName: 'cool-wizard' }),

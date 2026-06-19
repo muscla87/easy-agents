@@ -1,7 +1,7 @@
-import { ipcMain } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import { execFileSync } from 'child_process';
+import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as repoDao from '../storage/repository-dao.js';
 import * as pullRequestDao from '../storage/pull-request-dao.js';
@@ -171,20 +171,20 @@ export async function handleBranchNameGenerate(args: BranchNameGenerateArgs): Pr
 }
 
 export function registerWorkspaceHandlers(): void {
-  ipcMain.handle('workspace:create', (_event, args: WorkspaceCreateArgs) =>
+  handle('workspace:create', (_event, args: WorkspaceCreateArgs) =>
     handleWorkspaceCreate(args),
   );
-  ipcMain.handle('workspace:list', () => handleWorkspaceList());
-  ipcMain.handle('workspace:setStatus', (_event, args: WorkspaceSetStatusArgs) =>
+  handle('workspace:list', () => handleWorkspaceList());
+  handle('workspace:setStatus', (_event, args: WorkspaceSetStatusArgs) =>
     handleWorkspaceSetStatus(args),
   );
-  ipcMain.handle('workspace:getPendingChanges', (_event, args: WorkspaceGetPendingChangesArgs) =>
+  handle('workspace:getPendingChanges', (_event, args: WorkspaceGetPendingChangesArgs) =>
     handleWorkspaceGetPendingChanges(args),
   );
-  ipcMain.handle('workspace:delete', (_event, args: WorkspaceDeleteArgs) =>
+  handle('workspace:delete', (_event, args: WorkspaceDeleteArgs) =>
     handleWorkspaceDelete(args),
   );
-  ipcMain.handle('branchName:generate', (_event, args: BranchNameGenerateArgs) =>
+  handle('branchName:generate', (_event, args: BranchNameGenerateArgs) =>
     handleBranchNameGenerate(args),
   );
 }

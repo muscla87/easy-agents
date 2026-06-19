@@ -92,21 +92,21 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 ### Tests for User Story 2 ⚠️ WRITE FIRST — MUST FAIL BEFORE IMPLEMENTATION
 
-- [ ] T028 [P] [US2] Write unit tests for the branch name generator covering format (adjective-noun), length limit, git-safe characters, and collision retry (`tests/unit/branch-name-generator.test.ts`)
-- [ ] T029 [P] [US2] Write unit tests for `workspace:create` handler covering success, REPO_NOT_FOUND, BRANCH_ALREADY_EXISTS, and WORKTREE_CREATE_FAILED (`tests/unit/ipc/workspace-create.test.ts`)
-- [ ] T030 [P] [US2] Write unit tests for `workspace:list`, `workspace:setStatus`, `workspace:getPendingChangesCount`, and `workspace:delete` handlers (`tests/unit/ipc/workspace-handlers.test.ts`)
-- [ ] T031 [P] [US2] Write integration test for workspace creation that verifies a real git worktree is created on disk (`tests/integration/workspace-create.test.ts`)
-- [ ] T032 [US2] Write E2E test for the workspace creation user journey covering all four acceptance scenarios (`tests/e2e/workspace-create.spec.ts`)
+- [X] T028 [P] [US2] Write unit tests for the branch name generator covering format (adjective-noun), length limit, git-safe characters, and collision retry (`tests/unit/branch-name-generator.test.ts`)
+- [X] T029 [P] [US2] Write unit tests for `workspace:create` handler covering success, REPO_NOT_FOUND, BRANCH_ALREADY_EXISTS, and WORKTREE_CREATE_FAILED (`tests/unit/ipc/workspace-create.test.ts`)
+- [X] T030 [P] [US2] Write unit tests for `workspace:list`, `workspace:setStatus`, `workspace:getPendingChangesCount`, and `workspace:delete` handlers (`tests/unit/ipc/workspace-handlers.test.ts`)
+- [X] T031 [P] [US2] Write integration test for workspace creation that verifies a real git worktree is created on disk (`tests/integration/workspace-create.test.ts`)
+- [X] T032 [US2] Write E2E test for the workspace creation user journey covering all four acceptance scenarios (`tests/e2e/workspace-create.spec.ts`)
 
 ### Implementation for User Story 2
 
-- [ ] T033 [US2] Implement funny branch name generator with bundled adjective and noun word lists, git-name validation, and collision retry (`src/main/git/branch-name-generator.ts`)
-- [ ] T034 [US2] Implement `branchName:generate` IPC handler using the generator against the target repository (`src/main/ipc/utility-handlers.ts`)
-- [ ] T035 [US2] Implement `workspace:create` IPC handler: validate repo, validate branch name, run `git worktree add`, record baseBranch, insert Workspace row (`src/main/ipc/workspace-handlers.ts`)
-- [ ] T036 [US2] Implement `workspace:list`, `workspace:setStatus`, `workspace:getPendingChangesCount`, and `workspace:delete` IPC handlers (`src/main/ipc/workspace-handlers.ts`)
-- [ ] T037 [US2] Implement StatusBadge component with four status variants (Started, InProgress, WaitingForReview, Merged) (`src/renderer/components/sidebar/StatusBadge.tsx`)
-- [ ] T038 [US2] Implement WorkspaceList sidebar component showing branch name, repository name, status badge, and creation date per entry (`src/renderer/components/sidebar/WorkspaceList.tsx`)
-- [ ] T039 [US2] Implement NewWorkspaceDialog: fetch auto-generated name on open, allow override, show conflict error inline, confirm creation (`src/renderer/components/workspace/NewWorkspaceDialog.tsx`)
+- [X] T033 [US2] Implement funny branch name generator with bundled adjective and noun word lists, git-name validation, and collision retry (`src/main/git/branch-name-generator.ts`)
+- [X] T034 [US2] Implement `branchName:generate` IPC handler using the generator against the target repository (implemented in `src/main/ipc/workspace-handlers.ts` as `handleBranchNameGenerate`, not the originally-specced `utility-handlers.ts`; fully wired via `window.api.branchName.generate`)
+- [X] T035 [US2] Implement `workspace:create` IPC handler: validate repo, validate branch name, run `git worktree add`, record baseBranch, insert Workspace row (`src/main/ipc/workspace-handlers.ts`)
+- [X] T036 [US2] Implement `workspace:list`, `workspace:setStatus`, `workspace:getPendingChangesCount`, and `workspace:delete` IPC handlers (`src/main/ipc/workspace-handlers.ts`)
+- [X] T037 [US2] Implement StatusBadge component with four status variants (Started, InProgress, WaitingForReview, Merged) (`src/renderer/components/sidebar/StatusBadge.tsx`)
+- [X] T038 [US2] Implement WorkspaceList sidebar component showing branch name, repository name, status badge, and creation date per entry (`src/renderer/components/sidebar/WorkspaceList.tsx`)
+- [X] T039 [US2] Implement NewWorkspaceDialog: fetch auto-generated name on open, allow override, show conflict error inline, confirm creation (`src/renderer/components/workspace/NewWorkspaceDialog.tsx`)
 
 **Checkpoint**: User Story 2 fully functional — workspace created with real worktree, name generator works, conflict detected, status "Started" shown in list.
 
@@ -205,6 +205,17 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 - [ ] T078 Write E2E onboarding performance test: full flow register repo → create workspace → open terminal completes in < 60s (`tests/e2e/onboarding.spec.ts`)
 - [ ] T079 [P] Configure Electron Forge packaging for Windows (Squirrel installer) and macOS (DMG) in `forge.config.ts`
 - [ ] T080 [P] Set up GitHub Actions CI pipeline: lint, type-check, unit tests, integration tests, and E2E tests stages (`.github/workflows/ci.yml`)
+
+---
+
+## Follow-ups (discovered during US2 verification, 2026-06-19)
+
+These were found while verifying US2 end-to-end but are out of US2 scope.
+
+- [ ] T081 [US5] Fix `workspace:getPendingChangesCount` channel mismatch: `preload.ts` invokes channel `workspace:getPendingChangesCount` but the handler registers `workspace:getPendingChanges`, so the count call fails — breaks DeleteWorkspaceDialog (T075) (`src/main/preload.ts`, `src/main/ipc/workspace-handlers.ts`)
+- [ ] T082 [US1] Fix `repo-register` unit tests on Windows: tests hardcode POSIX paths (`/home/user/...`) and compare against `path.resolve` output, which yields Windows paths — 3 of 4 cases fail on win32. Make path fixtures platform-aware (`tests/unit/ipc/repo-register.test.ts`)
+- [ ] T083 Make integration tests runnable locally + in CI: `better-sqlite3` is built for Electron (ABI 123) but vitest runs under Node 24 (ABI 137), so every `tests/integration/*` using real SQLite fails to load. Add an Electron-aware test runner/rebuild step (and document the ClangCL toolchain requirement). Affects US1 and US2 integration tests.
+- [ ] T084 Fix ESLint config so `npm run lint` passes: add node/browser/`Electron` globals and resolve `no-undef`/`require-await` errors across `src/` (prerequisite for the T080 CI lint stage)
 
 ---
 
