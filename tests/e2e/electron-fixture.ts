@@ -10,7 +10,7 @@ export interface ElectronFixtures {
 export const test = base.extend<ElectronFixtures>({
   electronApp: async ({}, use) => {
     const app = await electron.launch({
-      args: [path.join(__dirname, '../../.vite/build/main/index.js')],
+      args: [path.join(__dirname, '../../.vite/build/index.js')],
       env: {
         ...process.env,
         NODE_ENV: 'test',

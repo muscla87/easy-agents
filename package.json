@@ -2,7 +2,7 @@
   "name": "easy-agents",
   "version": "0.1.0",
   "description": "Desktop app for managing concurrent Claude Code sessions in isolated git worktrees",
-  "main": ".vite/build/main/index.js",
+  "main": ".vite/build/index.js",
   "scripts": {
     "start": "electron-forge start",
     "package": "electron-forge package",

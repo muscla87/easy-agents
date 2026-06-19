@@ -24,7 +24,7 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 **Purpose**: Initialize the Electron + TypeScript project, tooling, and project skeleton.
 
-- [X] T001 Initialize Electron 30 project with Electron Forge, Vite plugin, and TypeScript (`package.json`, `electron.forge.config.ts`, `vite.main.config.ts`, `vite.renderer.config.ts`, `tsconfig.json`)
+- [X] T001 Initialize Electron 30 project with Electron Forge, Vite plugin, and TypeScript (`package.json`, `forge.config.ts`, `vite.main.config.ts`, `vite.renderer.config.ts`, `tsconfig.json`)
 - [X] T002 [P] Configure ESLint, Prettier, and TypeScript strict mode (`eslint.config.js`, `.prettierrc`, `tsconfig.json`)
 - [X] T003 [P] Configure Vitest for unit and integration tests (`vitest.config.ts`, `tests/setup.ts`)
 - [X] T004 [P] Configure Playwright with Electron driver for E2E tests (`playwright.config.ts`, `tests/e2e/electron-fixture.ts`)
@@ -203,7 +203,7 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 - [ ] T076 [P] Add `@axe-core/playwright` to all E2E test flows and assert zero WCAG 2.1 AA critical violations (`tests/e2e/`)
 - [ ] T077 [P] Audit all interactive components for keyboard navigation and add aria-label, role, and aria-live attributes where missing (`src/renderer/components/`)
 - [ ] T078 Write E2E onboarding performance test: full flow register repo → create workspace → open terminal completes in < 60s (`tests/e2e/onboarding.spec.ts`)
-- [ ] T079 [P] Configure Electron Forge packaging for Windows (Squirrel installer) and macOS (DMG) in `electron.forge.config.ts`
+- [ ] T079 [P] Configure Electron Forge packaging for Windows (Squirrel installer) and macOS (DMG) in `forge.config.ts`
 - [ ] T080 [P] Set up GitHub Actions CI pipeline: lint, type-check, unit tests, integration tests, and E2E tests stages (`.github/workflows/ci.yml`)
 
 ---

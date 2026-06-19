@@ -25,7 +25,7 @@
   },
   "include": [
     "src/**/*",
-    "electron.forge.config.ts",
+    "forge.config.ts",
     "vite.main.config.ts",
     "vite.preload.config.ts",
     "vite.renderer.config.ts",
