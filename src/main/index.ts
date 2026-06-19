@@ -22,14 +22,17 @@ function createWindow(): void {
     },
   });
 
-  // Set Content Security Policy
+  // Set Content Security Policy. The Vite dev server injects an inline
+  // React-refresh preamble and relies on eval/HMR, so development needs a
+  // relaxed policy. Production loads a static bundle and keeps the strict one.
+  const csp = MAIN_WINDOW_VITE_DEV_SERVER_URL
+    ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws:"
+    : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'";
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
     callback({
       responseHeaders: {
         ...details.responseHeaders,
-        'Content-Security-Policy': [
-          "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'",
-        ],
+        'Content-Security-Policy': [csp],
       },
     });
   });
@@ -47,16 +50,16 @@ function createWindow(): void {
 app.setName('Easy Agents');
 
 app.whenReady().then(async () => {
+  // Initialize the SQLite database before any IPC handler can query it
+  const { initDatabase } = await import('./storage/database.js');
+  initDatabase();
+
   createWindow();
 
   // Dynamically import IPC handlers so they register on app ready
   if (mainWindow) {
-    try {
-      const { registerAllHandlers } = await import('./ipc/index.js');
-      registerAllHandlers(mainWindow);
-    } catch {
-      // IPC handlers not yet implemented — safe to skip during development
-    }
+    const { registerAllHandlers } = await import('./ipc/index.js');
+    registerAllHandlers(mainWindow);
   }
 
   app.on('activate', () => {

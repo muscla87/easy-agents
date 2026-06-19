@@ -1,9 +1,18 @@
+/// <reference types="vite/client" />
 import Database from 'better-sqlite3';
 import { app } from 'electron';
-import fs from 'fs';
 import path from 'path';
 
 let db: Database.Database | null = null;
+
+// Bundle the migration SQL files directly into the build as strings. Reading
+// them from disk at runtime (fs.readdirSync) fails once the app is packaged
+// into an asar archive, where the .sql files are not copied next to the JS.
+const migrationSources = import.meta.glob('./migrations/*.sql', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
 
 export function getDatabase(): Database.Database {
   if (!db) {
@@ -17,7 +26,6 @@ export function initDatabase(): Database.Database {
 
   const userDataPath = app.getPath('userData');
   const dbPath = path.join(userDataPath, 'easy-agents.db');
-  const migrationsDir = path.join(__dirname, 'migrations');
 
   db = new Database(dbPath);
 
@@ -27,12 +35,12 @@ export function initDatabase(): Database.Database {
   db.pragma('synchronous = NORMAL');
   db.pragma('cache_size = -32000'); // 32MB cache
 
-  runMigrations(db, migrationsDir);
+  runMigrations(db);
 
   return db;
 }
 
-function runMigrations(database: Database.Database, migrationsDir: string): void {
+function runMigrations(database: Database.Database): void {
   // Ensure migrations tracking table exists
   database.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -48,16 +56,15 @@ function runMigrations(database: Database.Database, migrationsDir: string): void
       .map((row) => (row as { version: number }).version),
   );
 
-  const migrationFiles = fs
-    .readdirSync(migrationsDir)
-    .filter((f) => f.endsWith('.sql'))
-    .sort();
+  // Sort by file path so migrations apply in ascending version order.
+  const migrations = Object.entries(migrationSources).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
 
-  for (const file of migrationFiles) {
-    const version = parseInt(file.split('-')[0], 10);
+  for (const [filePath, sql] of migrations) {
+    const fileName = filePath.split('/').pop() ?? filePath;
+    const version = parseInt(fileName.split('-')[0], 10);
     if (applied.has(version)) continue;
-
-    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
 
     database.transaction(() => {
       database.exec(sql);
