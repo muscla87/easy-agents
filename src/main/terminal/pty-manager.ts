@@ -1,9 +1,44 @@
 import * as nodePty from 'node-pty';
 import path from 'path';
 import fs from 'fs';
+import { execFileSync } from 'child_process';
 import { v4 as uuidv4 } from 'uuid';
 import * as sessionLogDao from '../storage/session-log-dao.js';
 import type { SessionType } from '../../shared/types/entities.js';
+
+// Resolve a command to its absolute path via the OS path lookup. Returns null
+// if not found. Claude Code ships as different launchers depending on how it
+// was installed (claude.exe for the native installer, claude.cmd for npm), so
+// we must not assume a fixed extension.
+function resolveExecutable(name: string): string | null {
+  try {
+    const raw = execFileSync(process.platform === 'win32' ? 'where' : 'which', [name], {
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    return raw.trim().split('\n')[0]?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+// Determine the file + args to spawn for a given session type.
+function resolveCommand(type: 'claude' | 'plain'): { file: string; args: string[] } {
+  const isWindows = process.platform === 'win32';
+
+  if (type === 'plain') {
+    const file = isWindows ? 'powershell.exe' : (process.env.SHELL ?? '/bin/bash');
+    return { file, args: [] };
+  }
+
+  // claude
+  const resolved = resolveExecutable('claude');
+  if (resolved && isWindows && /\.(cmd|bat)$/i.test(resolved)) {
+    // .cmd/.bat launchers must be run through the command interpreter.
+    return { file: process.env.ComSpec ?? 'cmd.exe', args: ['/c', resolved] };
+  }
+  return { file: resolved ?? (isWindows ? 'claude.cmd' : 'claude'), args: [] };
+}
 
 export interface PtySession {
   terminalId: string;
@@ -53,15 +88,7 @@ export function spawnSession(
   const terminalId = uuidv4();
 
   // Determine shell/command
-  const isWindows = process.platform === 'win32';
-  const shell =
-    type === 'claude'
-      ? isWindows
-        ? 'claude.cmd'
-        : 'claude'
-      : isWindows
-        ? 'powershell.exe'
-        : (process.env.SHELL ?? '/bin/bash');
+  const { file: shell, args: shellArgs } = resolveCommand(type);
 
   // Create log directory and file
   const logDir = path.join(worktreePath, '.easy-agents-logs');
@@ -75,7 +102,7 @@ export function spawnSession(
   const sessionType: SessionType = type === 'claude' ? 'Claude' : 'Plain';
   const sessionLog = sessionLogDao.insert({ workspaceId, sessionType, logFilePath });
 
-  const pty = nodePty.spawn(shell, [], {
+  const pty = nodePty.spawn(shell, shellArgs, {
     name: 'xterm-256color',
     cols: 80,
     rows: 24,
