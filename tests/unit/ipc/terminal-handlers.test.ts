@@ -27,6 +27,9 @@ vi.mock('../../../src/main/terminal/pty-manager.js', () => ({
   resizeSession: vi.fn(),
   killSession: vi.fn(),
   getSession: vi.fn(),
+  // onOutput/onExit register listeners and return an unsubscribe function.
+  onOutput: vi.fn(() => vi.fn()),
+  onExit: vi.fn(() => vi.fn()),
 }));
 
 vi.mock('fs');
@@ -68,9 +71,9 @@ const MOCK_WORKSPACE: Workspace = {
 };
 
 const MOCK_PTY_SESSION = {
-  sessionId: 'sess-1',
+  terminalId: 'sess-1',
   workspaceId: 'ws-1',
-  mode: 'claude' as const,
+  type: 'claude' as const,
 };
 
 const MOCK_SESSION_LOG: SessionLog = {
@@ -101,7 +104,7 @@ beforeEach(() => {
 describe('handleTerminalStart', () => {
   it('success-claude: returns terminalId when workspace found and session spawned in claude mode', async () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
-    mockPtyManager.spawnSession.mockReturnValue({ ...MOCK_PTY_SESSION, mode: 'claude' });
+    mockPtyManager.spawnSession.mockReturnValue({ ...MOCK_PTY_SESSION, type: 'claude' });
 
     const result = await handleTerminalStart(
       { workspaceId: 'ws-1', type: 'claude' },
@@ -118,7 +121,7 @@ describe('handleTerminalStart', () => {
 
   it('success-shell: returns terminalId when workspace found and session spawned in plain/shell mode', async () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
-    mockPtyManager.spawnSession.mockReturnValue({ ...MOCK_PTY_SESSION, mode: 'shell' });
+    mockPtyManager.spawnSession.mockReturnValue({ ...MOCK_PTY_SESSION, type: 'plain' });
 
     const result = await handleTerminalStart(
       { workspaceId: 'ws-1', type: 'plain' },
@@ -224,13 +227,13 @@ describe('handleTerminalKill', () => {
 // ---------------------------------------------------------------------------
 
 describe('handleTerminalGetHistory', () => {
-  it('no-session-log: returns { content: "" } when workspace found but no Claude session log exists', async () => {
+  it('no-session-log: returns { content: null } when workspace found but no Claude session log exists', async () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
     mockSessionLogDao.findLatestClaude.mockReturnValue(null);
 
     const result = await handleTerminalGetHistory({ workspaceId: 'ws-1' });
 
-    expect(result).toEqual({ content: '' });
+    expect(result).toEqual({ content: null });
     expect(mockSessionLogDao.findLatestClaude).toHaveBeenCalledWith('ws-1');
   });
 
@@ -245,7 +248,7 @@ describe('handleTerminalGetHistory', () => {
     expect(mockFs.readFileSync).toHaveBeenCalledWith(MOCK_SESSION_LOG.logFilePath, 'utf8');
   });
 
-  it('session-log-exists-file-missing: returns { content: "" } when log file does not exist (ENOENT)', async () => {
+  it('session-log-exists-file-missing: returns { content: null } when log file does not exist (ENOENT)', async () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
     mockSessionLogDao.findLatestClaude.mockReturnValue(MOCK_SESSION_LOG);
 
@@ -258,7 +261,7 @@ describe('handleTerminalGetHistory', () => {
 
     const result = await handleTerminalGetHistory({ workspaceId: 'ws-1' });
 
-    expect(result).toEqual({ content: '' });
+    expect(result).toEqual({ content: null });
   });
 
   it('workspace-NOT_FOUND: rejects with code NOT_FOUND when workspace does not exist', async () => {

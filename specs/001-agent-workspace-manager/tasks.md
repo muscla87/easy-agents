@@ -120,23 +120,23 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 ### Tests for User Story 3 ⚠️ WRITE FIRST — MUST FAIL BEFORE IMPLEMENTATION
 
-- [ ] T040 [P] [US3] Write unit tests for `terminal:start`, `terminal:input`, `terminal:resize`, `terminal:kill`, and `terminal:getHistory` IPC handlers (`tests/unit/ipc/terminal-handlers.test.ts`)
-- [ ] T041 [P] [US3] Write unit tests for `fs:listDirectory` IPC handler covering directory listing, nested paths, and missing-path error (`tests/unit/ipc/fs-handlers.test.ts`)
-- [ ] T042 [P] [US3] Write integration test for PTY spawning via node-pty: spawn plain shell, send input, receive output, kill session (`tests/integration/terminal-pty.test.ts`)
-- [ ] T043 [US3] Write E2E test for the workspace work journey: terminal interactive, file explorer browse, plain terminal open, Claude-not-found banner (`tests/e2e/workspace-work.spec.ts`)
+- [X] T040 [P] [US3] Write unit tests for `terminal:start`, `terminal:input`, `terminal:resize`, `terminal:kill`, and `terminal:getHistory` IPC handlers (`tests/unit/ipc/terminal-handlers.test.ts`)
+- [X] T041 [P] [US3] Write unit tests for `fs:listDirectory` IPC handler covering directory listing, nested paths, and missing-path error (`tests/unit/ipc/fs-handlers.test.ts`)
+- [X] T042 [P] [US3] Write integration test for PTY spawning via node-pty: spawn plain shell, send input, receive output, kill session (`tests/integration/terminal-pty.test.ts`) — written; runs under the Electron-ABI runner only (see T083)
+- [X] T043 [US3] Write E2E test for the workspace work journey: terminal interactive, file explorer browse, plain terminal open, Claude-not-found banner (`tests/e2e/workspace-work.spec.ts`)
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Implement node-pty PTY manager: spawn claude or plain shell in worktree directory, stream output to session log file, handle exit (`src/main/terminal/pty-manager.ts`)
-- [ ] T045 [US3] Implement `terminal:output` and `terminal:exit` push event emitters wired to PTY data and close events (`src/main/terminal/pty-manager.ts`)
-- [ ] T046 [US3] Implement `terminal:start`, `terminal:input`, `terminal:resize`, and `terminal:kill` IPC handlers (`src/main/ipc/terminal-handlers.ts`)
-- [ ] T047 [US3] Implement `terminal:getHistory` IPC handler: read most recent Claude SessionLog file for the workspace and return content (`src/main/ipc/terminal-handlers.ts`)
-- [ ] T048 [P] [US3] Implement `fs:listDirectory` IPC handler returning FileTreeNode[] for a worktree-relative path (`src/main/ipc/fs-handlers.ts`)
-- [ ] T049 [US3] Implement TerminalPanel component: xterm.js terminal, IPC bridge for input/output/resize, read-only history replay above live session (`src/renderer/components/workspace/TerminalPanel.tsx`)
-- [ ] T050 [US3] Implement FileExplorer component with lazy-loading directory expansion via `fs:listDirectory` IPC calls (`src/renderer/components/workspace/FileExplorer.tsx`)
-- [ ] T051 [US3] Implement WorkspaceView layout: TerminalPanel, FileExplorer, and DiffPanel (placeholder) in a three-panel layout (`src/renderer/components/workspace/WorkspaceView.tsx`)
-- [ ] T052 [US3] Implement SetupBanner component displayed when `setup:check` returns Claude Code or gh CLI unavailable (`src/renderer/components/common/SetupBanner.tsx`)
-- [ ] T053 [US3] Implement workspace switching: keep PTY alive in main process when user clicks a different workspace; remount xterm.js in renderer without killing the session (`src/renderer/store/workspace-store.ts`, `src/renderer/components/workspace/TerminalPanel.tsx`)
+- [X] T044 [US3] Implement node-pty PTY manager: spawn claude or plain shell in worktree directory, stream output to session log file, handle exit (`src/main/terminal/pty-manager.ts`)
+- [X] T045 [US3] Implement `terminal:output` and `terminal:exit` push event emitters wired to PTY data and close events (`src/main/terminal/pty-manager.ts`)
+- [X] T046 [US3] Implement `terminal:start`, `terminal:input`, `terminal:resize`, and `terminal:kill` IPC handlers (`src/main/ipc/terminal-handlers.ts`)
+- [X] T047 [US3] Implement `terminal:getHistory` IPC handler: read most recent Claude SessionLog file for the workspace and return content (`src/main/ipc/terminal-handlers.ts`)
+- [X] T048 [P] [US3] Implement `fs:listDirectory` IPC handler returning FileTreeNode[] for a worktree-relative path (`src/main/ipc/fs-handlers.ts`)
+- [X] T049 [US3] Implement TerminalPanel component: xterm.js terminal, IPC bridge for input/output/resize, read-only history replay above live session (`src/renderer/components/workspace/TerminalPanel.tsx`)
+- [X] T050 [US3] Implement FileExplorer component with lazy-loading directory expansion via `fs:listDirectory` IPC calls (`src/renderer/components/workspace/FileExplorer.tsx`)
+- [X] T051 [US3] Implement WorkspaceView layout: TerminalPanel, FileExplorer, and DiffPanel (placeholder) in a three-panel layout (`src/renderer/components/workspace/WorkspaceView.tsx`)
+- [X] T052 [US3] Implement SetupBanner component displayed when `setup:check` returns Claude Code or gh CLI unavailable (`src/renderer/components/common/SetupBanner.tsx`)
+- [X] T053 [US3] Implement workspace switching: keep PTY alive in main process when user clicks a different workspace; remount xterm.js in renderer without killing the session (`src/renderer/store/workspace-store.ts`, `src/renderer/components/workspace/TerminalPanel.tsx`, `src/renderer/terminal/session-registry.ts`)
 
 **Checkpoint**: User Story 3 fully functional — Claude terminal interactive in worktree, file explorer shows tree, plain terminal opens at correct path, setup banner appears when Claude not found.
 

@@ -28,7 +28,7 @@ test.describe('Workspace Work (US3)', () => {
     await page.getByRole('tab', { name: 'Repositories' }).click();
     await page.getByRole('button', { name: /add repository/i }).click();
     await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
-    await page.getByRole('button', { name: /register|add|confirm/i }).click();
+    await page.getByRole('button', { name: /register repository/i }).click();
     await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 5000 });
 
     // Create workspace
@@ -84,26 +84,22 @@ test.describe('Workspace Work (US3)', () => {
     // Click "Open Terminal" button
     await page.getByRole('button', { name: /open terminal|plain shell|shell/i }).click();
 
-    // A terminal (xterm instance) should be visible
-    await expect(page.locator('.xterm')).toBeVisible({ timeout: 10000 });
+    // The plain shell terminal panel should now be rendered alongside the
+    // Claude terminal — assert the dedicated shell panel's xterm is visible.
+    await expect(
+      page.locator('.workspace-view__shell-terminal .xterm'),
+    ).toBeVisible({ timeout: 10000 });
   });
 
-  test('setup banner shown when Claude Code is not available', async ({ electronApp, page }) => {
-    // This test works by checking setup:check IPC result
-    // The app already calls setup:check on load; if Claude is not found, SetupBanner appears
-    // We check for the banner — in CI environments Claude may not be installed
-    // If Claude IS installed, this test is skipped
-    const isClaudeInstalled = await electronApp.evaluate(async ({ app }) => {
-      try {
-        const { execFileSync } = await import('child_process');
-        execFileSync('claude', ['--version'], { timeout: 3000 });
-        return true;
-      } catch {
-        return false;
-      }
-    });
+  test('setup banner shown when Claude Code is not available', async ({ page }) => {
+    // Use the app's own setup:check as the source of truth for the banner —
+    // it is exactly what gates SetupBanner rendering, so there is no detection
+    // mismatch. If Claude IS installed, the banner is correctly absent and the
+    // test is skipped (e.g. on this dev machine). In CI without Claude, the
+    // banner must appear.
+    const setup = await page.evaluate(() => window.api.setup.check());
 
-    test.skip(isClaudeInstalled, 'Claude Code is installed — banner test skipped');
+    test.skip(setup.claudeCode.installed, 'Claude Code is installed — banner test skipped');
 
     // Banner should appear when Claude is not installed
     await expect(page.getByRole('alert')).toContainText(/claude|setup|install/i);

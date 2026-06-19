@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { WorkspaceWithPR, WorkspaceStatus } from '@shared/types';
+import { killWorkspaceSessions } from '../terminal/session-registry.js';
 
 interface WorkspaceState {
   workspaces: WorkspaceWithPR[];
@@ -57,6 +58,9 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set)
   },
 
   deleteWorkspace: async (id: string, force: boolean) => {
+    // Kill any live terminals first so a running shell does not hold the
+    // worktree directory open and block its removal.
+    await killWorkspaceSessions(id);
     await window.api.workspace.delete({ id, force });
     set((state) => ({
       workspaces: state.workspaces.filter((w) => w.id !== id),

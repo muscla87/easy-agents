@@ -1,131 +1,61 @@
 import React, { useEffect, useRef } from 'react';
-import { Terminal } from 'xterm';
-import { FitAddon } from '@xterm/addon-fit';
 import type { WorkspaceWithPR } from '@shared/types/entities.js';
-import 'xterm/css/xterm.css';
+import { acquireSession } from '../../terminal/session-registry.js';
 
 interface TerminalPanelProps {
   workspace: WorkspaceWithPR;
   type: 'claude' | 'plain';
 }
 
+/**
+ * Thin view over a keep-alive terminal session (see session-registry). On mount
+ * it attaches the session's persistent xterm holder into this panel; on unmount
+ * (e.g. switching workspaces) it detaches the holder without killing the PTY or
+ * disposing the terminal, so the live session and its scrollback survive the
+ * switch (US3 / T053).
+ */
 export function TerminalPanel({ workspace, type }: TerminalPanelProps): React.ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
-  const termRef = useRef<Terminal | null>(null);
-  const fitAddonRef = useRef<FitAddon | null>(null);
-  const terminalIdRef = useRef<string | null>(null);
-  const unsubOutputRef = useRef<(() => void) | null>(null);
-  const unsubExitRef = useRef<(() => void) | null>(null);
-  const resizeObserverRef = useRef<ResizeObserver | null>(null);
 
   useEffect(() => {
-    if (containerRef.current === null) return;
-
     const container = containerRef.current;
+    if (container === null) return;
 
-    // Initialize xterm
-    const term = new Terminal({
-      cursorBlink: true,
-      fontSize: 13,
-      fontFamily: 'Menlo, Monaco, "Courier New", monospace',
-      theme: {
-        background: '#1e1e1e',
-        foreground: '#d4d4d4',
-      },
-    });
-    const fitAddon = new FitAddon();
-    term.loadAddon(fitAddon);
-    term.open(container);
-    fitAddon.fit();
+    const session = acquireSession(workspace.id, type);
 
-    termRef.current = term;
-    fitAddonRef.current = fitAddon;
+    // Attach the persistent holder for this session into the panel.
+    container.appendChild(session.holder);
 
-    let disposed = false;
-
-    async function initSession(): Promise<void> {
-      // Load history first
-      const { content } = await window.api.terminal.getHistory({ workspaceId: workspace.id });
-      if (content !== null && termRef.current !== null) {
-        termRef.current.write(content);
+    function syncSize(): void {
+      session.fitAddon.fit();
+      if (session.terminalId !== null) {
+        void window.api.terminal.resize({
+          terminalId: session.terminalId,
+          cols: session.term.cols,
+          rows: session.term.rows,
+        });
       }
-
-      // Start terminal session
-      const { terminalId } = await window.api.terminal.start({
-        workspaceId: workspace.id,
-        type,
-      });
-
-      if (disposed) {
-        // Component unmounted before the async calls resolved — clean up on main
-        void window.api.terminal.kill({ terminalId });
-        return;
-      }
-
-      terminalIdRef.current = terminalId;
-
-      // Subscribe to output events
-      unsubOutputRef.current = window.api.terminal.onOutput((payload) => {
-        if (payload.terminalId === terminalId && termRef.current !== null) {
-          termRef.current.write(payload.data);
-        }
-      });
-
-      // Subscribe to exit events
-      unsubExitRef.current = window.api.terminal.onExit((payload) => {
-        if (payload.terminalId === terminalId && termRef.current !== null) {
-          termRef.current.write('\r\n[session ended]');
-        }
-      });
-
-      // Forward user input to the PTY
-      term.onData((data) => {
-        if (terminalIdRef.current !== null) {
-          void window.api.terminal.input({ terminalId, data });
-        }
-      });
     }
 
-    void initSession();
+    // Fit immediately, and again once the PTY has started (terminalId known).
+    syncSize();
+    void session.ready.then(() => {
+      syncSize();
+      session.term.focus();
+    });
 
-    // Resize observer: fit + notify main process
     const observer = new ResizeObserver(() => {
-      if (fitAddonRef.current !== null && termRef.current !== null) {
-        fitAddonRef.current.fit();
-        if (terminalIdRef.current !== null) {
-          void window.api.terminal.resize({
-            terminalId: terminalIdRef.current,
-            cols: termRef.current.cols,
-            rows: termRef.current.rows,
-          });
-        }
-      }
+      syncSize();
     });
     observer.observe(container);
-    resizeObserverRef.current = observer;
 
     return () => {
-      disposed = true;
-
-      // Unsubscribe push events
-      unsubOutputRef.current?.();
-      unsubExitRef.current?.();
-
-      // Stop observing resize
-      resizeObserverRef.current?.disconnect();
-
-      // Kill the PTY session
-      if (terminalIdRef.current !== null) {
-        void window.api.terminal.kill({ terminalId: terminalIdRef.current });
+      observer.disconnect();
+      // Detach but keep alive — do NOT dispose the terminal or kill the PTY.
+      if (session.holder.parentNode === container) {
+        container.removeChild(session.holder);
       }
-
-      // Dispose xterm
-      termRef.current?.dispose();
-      termRef.current = null;
-      fitAddonRef.current = null;
-      terminalIdRef.current = null;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspace.id, type]);
 
   return (
