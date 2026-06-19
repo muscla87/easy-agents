@@ -68,10 +68,10 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 ### Tests for User Story 1 ⚠️ WRITE FIRST — MUST FAIL BEFORE IMPLEMENTATION
 
-- [ ] T020 [P] [US1] Write unit tests for `repo:register` handler covering valid path, ALREADY_REGISTERED, NOT_A_GIT_REPO, and INVALID_PATH errors (`tests/unit/ipc/repo-register.test.ts`)
-- [ ] T021 [P] [US1] Write unit tests for `repo:list`, `repo:rename`, and `repo:remove` handlers (`tests/unit/ipc/repo-handlers.test.ts`)
-- [ ] T022 [P] [US1] Write integration test for repository registration against a real temp git repo on disk (`tests/integration/repo-registration.test.ts`)
-- [ ] T023 [US1] Write E2E test for the full repository registration user journey covering all three acceptance scenarios (`tests/e2e/repo-registration.spec.ts`)
+- [X] T020 [P] [US1] Write unit tests for `repo:register` handler covering valid path, ALREADY_REGISTERED, NOT_A_GIT_REPO, and INVALID_PATH errors (`tests/unit/ipc/repo-register.test.ts`)
+- [X] T021 [P] [US1] Write unit tests for `repo:list`, `repo:rename`, and `repo:remove` handlers (`tests/unit/ipc/repo-handlers.test.ts`)
+- [X] T022 [P] [US1] Write integration test for repository registration against a real temp git repo on disk (`tests/integration/repo-registration.test.ts`)
+- [X] T023 [US1] Write E2E test for the full repository registration user journey covering all three acceptance scenarios (`tests/e2e/repo-registration.spec.ts`)
 
 ### Implementation for User Story 1
 

@@ -1,0 +1,126 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Repository } from '@shared/types/entities.js';
+
+// DAO mock — must be hoisted before the module under test is imported
+vi.mock('../../../src/main/storage/repository-dao.js', () => ({
+  insert: vi.fn(),
+  list: vi.fn(),
+  findByPath: vi.fn(),
+  rename: vi.fn(),
+  remove: vi.fn(),
+}));
+
+// fs mock — must be hoisted before the module under test is imported
+vi.mock('fs', () => ({
+  default: { existsSync: vi.fn() },
+  existsSync: vi.fn(),
+}));
+
+import * as dao from '../../../src/main/storage/repository-dao.js';
+import {
+  handleRepoList,
+  handleRepoRename,
+  handleRepoRemove,
+} from '../../../src/main/ipc/repo-handlers.js';
+
+const mockDao = vi.mocked(dao);
+
+const MOCK_REPO_A: Repository = {
+  id: 'repo-uuid-a',
+  name: 'project-alpha',
+  absolutePath: '/home/user/project-alpha',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  lastAccessedAt: '2026-01-01T00:00:00.000Z',
+};
+
+const MOCK_REPO_B: Repository = {
+  id: 'repo-uuid-b',
+  name: 'project-beta',
+  absolutePath: '/home/user/project-beta',
+  createdAt: '2026-02-01T00:00:00.000Z',
+  lastAccessedAt: '2026-02-01T00:00:00.000Z',
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+// ---------------------------------------------------------------------------
+// handleRepoList
+// ---------------------------------------------------------------------------
+
+describe('handleRepoList', () => {
+  it('returns empty array when DAO returns no repositories', async () => {
+    mockDao.list.mockReturnValue([]);
+
+    const result = await handleRepoList();
+
+    expect(result).toEqual([]);
+    expect(mockDao.list).toHaveBeenCalledOnce();
+  });
+
+  it('returns the array of repositories returned by the DAO', async () => {
+    mockDao.list.mockReturnValue([MOCK_REPO_A, MOCK_REPO_B]);
+
+    const result = await handleRepoList();
+
+    expect(result).toEqual([MOCK_REPO_A, MOCK_REPO_B]);
+    expect(mockDao.list).toHaveBeenCalledOnce();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// handleRepoRename
+// ---------------------------------------------------------------------------
+
+describe('handleRepoRename', () => {
+  it('success: returns updated repository when DAO rename succeeds', async () => {
+    const updatedRepo: Repository = { ...MOCK_REPO_A, name: 'new-name' };
+    mockDao.rename.mockReturnValue(updatedRepo);
+
+    const result = await handleRepoRename({ id: MOCK_REPO_A.id, name: 'new-name' });
+
+    expect(result).toEqual(updatedRepo);
+    expect(mockDao.rename).toHaveBeenCalledWith(MOCK_REPO_A.id, 'new-name');
+  });
+
+  it('NOT_FOUND: throws IpcError with code NOT_FOUND when DAO rename returns null', async () => {
+    mockDao.rename.mockReturnValue(null);
+
+    await expect(
+      handleRepoRename({ id: 'nonexistent-id', name: 'any-name' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// handleRepoRemove
+// ---------------------------------------------------------------------------
+
+describe('handleRepoRemove', () => {
+  it('calls DAO remove with the given id when findByPath confirms the repository exists', async () => {
+    // The handler is expected to resolve the path from list(), then confirm via
+    // findByPath() before calling remove(). We stub both accordingly.
+    mockDao.list.mockReturnValue([MOCK_REPO_A]);
+    mockDao.findByPath.mockReturnValue(MOCK_REPO_A);
+    mockDao.remove.mockReturnValue(undefined);
+
+    await handleRepoRemove({ id: MOCK_REPO_A.id });
+
+    expect(mockDao.remove).toHaveBeenCalledWith(MOCK_REPO_A.id);
+  });
+
+  it('NOT_FOUND: throws IpcError with code NOT_FOUND when findByPath returns null', async () => {
+    // Either no repo found by id in list(), or findByPath returns null — either
+    // way the handler must surface NOT_FOUND. We stub findByPath to return null
+    // to cover the case where the id resolves but the path lookup fails.
+    mockDao.list.mockReturnValue([MOCK_REPO_A]);
+    mockDao.findByPath.mockReturnValue(null);
+
+    await expect(
+      handleRepoRemove({ id: MOCK_REPO_A.id }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    expect(mockDao.remove).not.toHaveBeenCalled();
+  });
+});
