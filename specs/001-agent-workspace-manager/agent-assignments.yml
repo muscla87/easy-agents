@@ -1,0 +1,293 @@
+# Agent Assignments
+# Feature: Agent Workspace Manager
+# Generated: 2026-06-19T00:00:00Z
+# Command: /speckit-agent-assign-assign
+
+agents_scanned:
+  - name: "Backend Architect"
+    source: "project"
+    description: "Senior backend architect specializing in scalable system design, database architecture, API development, and cloud infrastructure"
+  - name: "Frontend Developer"
+    source: "project"
+    description: "Expert frontend developer specializing in modern web technologies, React/Vue/Angular frameworks, UI implementation, and performance optimization"
+  - name: "Database Optimizer"
+    source: "project"
+    description: "Expert database specialist focusing on schema design, query optimization, indexing strategies, and performance tuning for PostgreSQL, MySQL, and modern databases"
+  - name: "Git Workflow Master"
+    source: "project"
+    description: "Expert in Git workflows, branching strategies, and version control best practices including conventional commits, rebasing, worktrees, and CI-friendly branch management"
+  - name: "DevOps Automator"
+    source: "project"
+    description: "Expert DevOps engineer specializing in infrastructure automation, CI/CD pipeline development, and cloud operations"
+  - name: "Software Architect"
+    source: "project"
+    description: "Expert software architect specializing in system design, domain-driven design, architectural patterns, and technical decision-making for scalable, maintainable systems"
+  - name: "Code Reviewer"
+    source: "project"
+    description: "Expert code reviewer who provides constructive, actionable feedback focused on correctness, maintainability, security, and performance"
+  - name: "UI Designer"
+    source: "project"
+    description: "Expert UI designer specializing in visual design systems, component libraries, and pixel-perfect interface creation"
+  - name: "UX Architect"
+    source: "project"
+    description: "Technical architecture and UX specialist who provides developers with solid foundations, CSS systems, and clear implementation guidance"
+  - name: "Technical Writer"
+    source: "project"
+    description: "Expert technical writer specializing in developer documentation, API references, README files, and tutorials"
+  - name: "Rapid Prototyper"
+    source: "project"
+    description: "Specialized in ultra-fast proof-of-concept development and MVP creation using efficient tools and frameworks"
+  - name: "Minimal Change Engineer"
+    source: "project"
+    description: "Engineering specialist focused on minimum-viable diffs — fixes only what was asked, refuses scope creep"
+  - name: "AI Engineer"
+    source: "project"
+    description: "Expert AI/ML engineer specializing in machine learning model development, deployment, and integration into production systems"
+  - name: "Multi-Agent Systems Architect"
+    source: "project"
+    description: "Systems architect specializing in the design, coordination, and governance of multi-agent AI pipelines"
+
+assignments:
+  T001:
+    agent: "Backend Architect"
+    reason: "Node.js/Electron project bootstrap, build tool config (Forge, Vite, TypeScript)"
+  T002:
+    agent: "Backend Architect"
+    reason: "Tooling configuration — ESLint, Prettier, TypeScript strict mode"
+  T003:
+    agent: "Backend Architect"
+    reason: "Vitest test framework configuration on a Node.js/Electron stack"
+  T004:
+    agent: "DevOps Automator"
+    reason: "E2E test infrastructure setup, Playwright with Electron driver"
+  T005:
+    agent: "default"
+    reason: "Pure directory scaffolding — no specialized agent needed"
+  T006:
+    agent: "Backend Architect"
+    reason: "Shared TypeScript type contracts for IPC payloads and domain entities"
+  T007:
+    agent: "Backend Architect"
+    reason: "Electron main process entry point, context isolation, CSP security configuration"
+  T008:
+    agent: "Frontend Developer"
+    reason: "React 18 renderer entry point, Zustand provider setup"
+  T009:
+    agent: "Database Optimizer"
+    reason: "SQLite schema design, migration runner, foreign key enforcement"
+  T010:
+    agent: "Backend Architect"
+    reason: "Application-layer Repository DAO — Node.js data access code"
+  T011:
+    agent: "Backend Architect"
+    reason: "Application-layer Workspace DAO"
+  T012:
+    agent: "Backend Architect"
+    reason: "Application-layer ReviewComment DAO"
+  T013:
+    agent: "Backend Architect"
+    reason: "Application-layer PullRequest DAO"
+  T014:
+    agent: "Backend Architect"
+    reason: "Application-layer SessionLog DAO"
+  T015:
+    agent: "Backend Architect"
+    reason: "IPC channel registration framework in Electron main process"
+  T016:
+    agent: "Frontend Developer"
+    reason: "Zustand stores — frontend state management with IPC-calling actions"
+  T017:
+    agent: "Frontend Developer"
+    reason: "Reusable React component library (Button, Dialog, ErrorBanner, etc.)"
+  T018:
+    agent: "Frontend Developer"
+    reason: "App shell layout with collapsible sidebar — React component"
+  T019:
+    agent: "Backend Architect"
+    reason: "IPC handler for CLI detection via Node.js child process calls"
+  T019a:
+    agent: "Backend Architect"
+    reason: "Unit tests mirror the handler logic — same agent as the handler"
+  T020:
+    agent: "Backend Architect"
+    reason: "Handler-level unit tests for repo:register"
+  T021:
+    agent: "Backend Architect"
+    reason: "Handler-level unit tests for repo:list/rename/remove"
+  T022:
+    agent: "Backend Architect"
+    reason: "Integration test against real SQLite and disk — Node.js backend"
+  T023:
+    agent: "DevOps Automator"
+    reason: "Playwright E2E test with Electron driver"
+  T024:
+    agent: "Backend Architect"
+    reason: "repo:register IPC handler with path resolution and .git validation"
+  T025:
+    agent: "Backend Architect"
+    reason: "repo:list/rename/remove IPC handlers"
+  T026:
+    agent: "Frontend Developer"
+    reason: "RepositoryList React component for sidebar"
+  T027:
+    agent: "Frontend Developer"
+    reason: "AddRepositoryDialog React component with browse and validation"
+  T028:
+    agent: "Git Workflow Master"
+    reason: "Tests cover git-safe character rules, format constraints, and collision retry"
+  T029:
+    agent: "Backend Architect"
+    reason: "Handler-level unit tests for workspace:create"
+  T030:
+    agent: "Backend Architect"
+    reason: "Handler-level unit tests for workspace list/setStatus/etc."
+  T031:
+    agent: "Git Workflow Master"
+    reason: "Integration test verifying actual git worktree creation on disk"
+  T032:
+    agent: "DevOps Automator"
+    reason: "Playwright E2E test for workspace creation journey"
+  T033:
+    agent: "Git Workflow Master"
+    reason: "Branch name generator: git-safe chars, length limit, collision retry"
+  T034:
+    agent: "Backend Architect"
+    reason: "Thin IPC handler wrapping the branch name generator"
+  T035:
+    agent: "Git Workflow Master"
+    reason: "workspace:create IPC handler runs git worktree add — git expertise needed"
+  T036:
+    agent: "Backend Architect"
+    reason: "workspace CRUD IPC handlers — standard backend handler pattern"
+  T037:
+    agent: "Frontend Developer"
+    reason: "StatusBadge React component with 4 status variants"
+  T038:
+    agent: "Frontend Developer"
+    reason: "WorkspaceList sidebar React component"
+  T039:
+    agent: "Frontend Developer"
+    reason: "NewWorkspaceDialog React component with auto-name and conflict display"
+  T040:
+    agent: "Backend Architect"
+    reason: "Unit tests for PTY/terminal IPC handlers"
+  T041:
+    agent: "Backend Architect"
+    reason: "Unit tests for fs:listDirectory handler"
+  T042:
+    agent: "Backend Architect"
+    reason: "Integration test for node-pty spawning — Node.js backend"
+  T043:
+    agent: "DevOps Automator"
+    reason: "Playwright E2E test for terminal interaction, file explorer, plain terminal"
+  T044:
+    agent: "Backend Architect"
+    reason: "node-pty PTY manager: spawn, stream to log file, handle exit"
+  T045:
+    agent: "Backend Architect"
+    reason: "Push event emitters wired to PTY data and close events"
+  T046:
+    agent: "Backend Architect"
+    reason: "terminal:start/input/resize/kill IPC handlers"
+  T047:
+    agent: "Backend Architect"
+    reason: "terminal:getHistory — reads SessionLog file, IPC handler"
+  T048:
+    agent: "Backend Architect"
+    reason: "fs:listDirectory IPC handler returning FileTreeNode[]"
+  T049:
+    agent: "Frontend Developer"
+    reason: "xterm.js integration, IPC bridge, history replay — React component"
+  T050:
+    agent: "Frontend Developer"
+    reason: "FileExplorer React component with lazy directory expansion"
+  T051:
+    agent: "Frontend Developer"
+    reason: "WorkspaceView three-panel layout React component"
+  T052:
+    agent: "Frontend Developer"
+    reason: "SetupBanner React component for missing CLI tools"
+  T053:
+    agent: "Backend Architect"
+    reason: "PTY lifecycle management in main process is the hard part; store coordination follows"
+  T054:
+    agent: "Backend Architect"
+    reason: "Unit tests for diff:getUncommitted/getBranchDiff handlers"
+  T055:
+    agent: "Backend Architect"
+    reason: "Unit tests for comment CRUD handlers"
+  T056:
+    agent: "Git Workflow Master"
+    reason: "Integration test for git diff against real worktree — git expertise needed"
+  T057:
+    agent: "DevOps Automator"
+    reason: "Playwright E2E with SC-003/SC-004 timing assertions"
+  T058:
+    agent: "Git Workflow Master"
+    reason: "git diff HEAD and git diff <base>...HEAD computation and parsing"
+  T059:
+    agent: "Backend Architect"
+    reason: "IPC handlers wrapping the diff computer"
+  T060:
+    agent: "Backend Architect"
+    reason: "Chokidar file watcher wired to IPC push events — Node.js"
+  T061:
+    agent: "Backend Architect"
+    reason: "comment:add/listDraft/listArchived/delete IPC handlers"
+  T062:
+    agent: "Backend Architect"
+    reason: "comment:sendAll: format, write to PTY stdin, transition status"
+  T063:
+    agent: "Frontend Developer"
+    reason: "Monaco diff widget integration, mode toggle, auto-refresh — React component"
+  T064:
+    agent: "Frontend Developer"
+    reason: "Inline comment overlay on DiffPanel — React UI"
+  T065:
+    agent: "Frontend Developer"
+    reason: "CommentHistory panel React component"
+  T066:
+    agent: "Backend Architect"
+    reason: "Unit tests for pr:fetch handler"
+  T067:
+    agent: "Backend Architect"
+    reason: "Integration test for workspace status transitions and SQLite persistence"
+  T068:
+    agent: "DevOps Automator"
+    reason: "Playwright E2E for full workspace lifecycle"
+  T069:
+    agent: "DevOps Automator"
+    reason: "Playwright performance test for workspace switch < 2s timing budget"
+  T070:
+    agent: "DevOps Automator"
+    reason: "Playwright scale test: 10 workspaces, input latency < 500ms"
+  T071:
+    agent: "Backend Architect"
+    reason: "gh CLI child process, JSON output parsing, rate-limit and auth error handling"
+  T072:
+    agent: "Backend Architect"
+    reason: "pr:fetch IPC handler with 5-minute background poll and push event"
+  T073:
+    agent: "Frontend Developer"
+    reason: "PR display in WorkspaceList — React component enhancement"
+  T074:
+    agent: "Frontend Developer"
+    reason: "Status change picker UI in WorkspaceList — React component"
+  T075:
+    agent: "Frontend Developer"
+    reason: "DeleteWorkspaceDialog with pending-changes safeguard — React component"
+  T076:
+    agent: "Frontend Developer"
+    reason: "@axe-core/playwright WCAG 2.1 AA assertions added to E2E flows"
+  T077:
+    agent: "Frontend Developer"
+    reason: "Keyboard navigation audit and aria-label/role/aria-live attribute additions"
+  T078:
+    agent: "DevOps Automator"
+    reason: "Playwright onboarding performance test — full flow < 60s timing budget"
+  T079:
+    agent: "DevOps Automator"
+    reason: "Electron Forge packaging config for Windows Squirrel and macOS DMG"
+  T080:
+    agent: "DevOps Automator"
+    reason: "GitHub Actions CI pipeline: lint, type-check, unit, integration, E2E stages"

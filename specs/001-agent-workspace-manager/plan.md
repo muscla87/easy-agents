@@ -26,6 +26,7 @@ auth to the system's existing `gh` CLI and git credential store.
 - better-sqlite3 9.x (local SQLite storage)
 - Monaco Editor (diff viewer — same engine as VS Code)
 - Zustand 4.x (renderer state management)
+- chokidar 3.x (file system watcher for diff panel auto-refresh)
 - Vitest (unit tests), Playwright (E2E tests with Electron driver)
 
 **Storage**: SQLite (embedded, file-based, local to user's machine via app data dir)
