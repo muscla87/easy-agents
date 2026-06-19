@@ -44,17 +44,17 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
 - [X] T009 Implement SQLite database initialization with migration runner and foreign-key enforcement (`src/main/storage/database.ts`, `src/main/storage/migrations/001-initial-schema.sql`)
-- [ ] T010 [P] Implement Repository DAO with insert, list, findByPath, rename, and remove operations (`src/main/storage/repository-dao.ts`)
-- [ ] T011 [P] Implement Workspace DAO with insert, list, findById, setStatus, and delete operations (`src/main/storage/workspace-dao.ts`)
-- [ ] T012 [P] Implement ReviewComment DAO with insert, listDraft, listArchived, markSent, and delete operations (`src/main/storage/review-comment-dao.ts`)
-- [ ] T013 [P] Implement PullRequest DAO with upsert, findByWorkspaceId, and delete operations (`src/main/storage/pull-request-dao.ts`)
-- [ ] T014 [P] Implement SessionLog DAO with insert, findLatestClaude, and markEnded operations (`src/main/storage/session-log-dao.ts`)
-- [ ] T015 Implement IPC channel registration framework that mounts all handler modules on app ready (`src/main/ipc/index.ts`)
+- [X] T010 [P] Implement Repository DAO with insert, list, findByPath, rename, and remove operations (`src/main/storage/repository-dao.ts`)
+- [X] T011 [P] Implement Workspace DAO with insert, list, findById, setStatus, and delete operations (`src/main/storage/workspace-dao.ts`)
+- [X] T012 [P] Implement ReviewComment DAO with insert, listDraft, listArchived, markSent, and delete operations (`src/main/storage/review-comment-dao.ts`)
+- [X] T013 [P] Implement PullRequest DAO with upsert, findByWorkspaceId, and delete operations (`src/main/storage/pull-request-dao.ts`)
+- [X] T014 [P] Implement SessionLog DAO with insert, findLatestClaude, and markEnded operations (`src/main/storage/session-log-dao.ts`)
+- [X] T015 Implement IPC channel registration framework that mounts all handler modules on app ready (`src/main/ipc/index.ts`)
 - [X] T016 [P] Set up Zustand stores with typed state and IPC-calling actions for workspaces, repositories, and UI (`src/renderer/store/workspace-store.ts`, `src/renderer/store/repository-store.ts`, `src/renderer/store/ui-store.ts`)
 - [X] T017 [P] Implement common UI components: Button, Dialog, ErrorBanner, EmptyState, Tooltip (`src/renderer/components/common/Button.tsx`, `src/renderer/components/common/Dialog.tsx`, `src/renderer/components/common/ErrorBanner.tsx`, `src/renderer/components/common/EmptyState.tsx`, `src/renderer/components/common/Tooltip.tsx`)
-- [ ] T018 Implement main application layout with collapsible sidebar and content area (`src/renderer/pages/MainLayout.tsx`)
-- [ ] T019 Implement `setup:check` IPC handler and `setup:statusChanged` push event for Claude Code, gh CLI, and git detection (`src/main/ipc/setup-handlers.ts`)
-- [ ] T019a [P] Write unit tests for `setup:check` IPC handler covering claude-installed, gh-installed, gh-not-authenticated, and git-not-found cases (`tests/unit/ipc/setup-handlers.test.ts`)
+- [X] T018 Implement main application layout with collapsible sidebar and content area (`src/renderer/pages/MainLayout.tsx`)
+- [X] T019 Implement `setup:check` IPC handler and `setup:statusChanged` push event for Claude Code, gh CLI, and git detection (`src/main/ipc/setup-handlers.ts`)
+- [X] T019a [P] Write unit tests for `setup:check` IPC handler covering claude-installed, gh-installed, gh-not-authenticated, and git-not-found cases (`tests/unit/ipc/setup-handlers.test.ts`)
 
 **Checkpoint**: Foundation ready — database initializes, DAOs operate against real SQLite, IPC framework registers handlers, renderer compiles.
 

@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import type { SetupStatus } from '@shared/types';
+import { useUIStore } from './store/ui-store';
+import MainLayout from './pages/MainLayout';
 
 function App(): React.ReactElement {
-  const [setupStatus, setSetupStatus] = useState<SetupStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const setSetupStatus = useUIStore((s) => s.setSetupStatus);
+  const setupStatus = useUIStore((s) => s.setupStatus);
 
   useEffect(() => {
     void window.api.setup.check().then((status) => {
@@ -12,7 +14,7 @@ function App(): React.ReactElement {
     }).catch(() => {
       setLoading(false);
     });
-  }, []);
+  }, [setSetupStatus]);
 
   if (loading) {
     return (
@@ -24,22 +26,12 @@ function App(): React.ReactElement {
 
   return (
     <div className="app" role="application" aria-label="Easy Agents">
-      {setupStatus && !setupStatus.claudeCode.installed && (
+      {setupStatus !== null && !setupStatus.claudeCode.installed && (
         <div className="app-setup-banner" role="alert">
           <strong>Claude Code not found.</strong> Install it and restart Easy Agents.
         </div>
       )}
-      <div className="app-placeholder">
-        <h1>Easy Agents</h1>
-        <p>Workspace manager loading…</p>
-        {setupStatus && (
-          <ul>
-            <li>Git: {setupStatus.git.installed ? `✓ ${setupStatus.git.version ?? ''}` : '✗ not found'}</li>
-            <li>Claude Code: {setupStatus.claudeCode.installed ? '✓' : '✗ not found'}</li>
-            <li>gh CLI: {setupStatus.ghCli.installed ? (setupStatus.ghCli.authenticated ? '✓ authenticated' : '⚠ not authenticated') : '✗ not found'}</li>
-          </ul>
-        )}
-      </div>
+      <MainLayout />
     </div>
   );
 }
