@@ -1,10 +1,11 @@
 import { registerSetupHandlers } from './setup-handlers.js';
 import { registerRepoHandlers } from './repo-handlers.js';
+import { registerWorkspaceHandlers } from './workspace-handlers.js';
 
 export function registerAllHandlers(): void {
   registerSetupHandlers();
   registerRepoHandlers();
-  // workspace handlers — registered in later task
+  registerWorkspaceHandlers();
   // terminal handlers — registered in later task
   // diff handlers — registered in later task
   // comment handlers — registered in later task

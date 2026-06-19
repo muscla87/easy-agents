@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { useUIStore } from '../store/ui-store';
 import RepositoryList from '../components/sidebar/RepositoryList.js';
+import { WorkspaceList } from '../components/sidebar/WorkspaceList.js';
 
 function MainLayout(): React.ReactElement {
   const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
@@ -110,10 +111,7 @@ function MainLayout(): React.ReactElement {
             hidden={activeTab !== 'workspaces'}
             aria-label="Workspaces list"
           >
-            {/* WorkspaceList will be rendered here in a later task */}
-            <div className="main-layout__placeholder-panel" aria-label="Workspace list placeholder">
-              <span className="main-layout__placeholder-text">No workspaces yet</span>
-            </div>
+            <WorkspaceList />
           </div>
 
           <div
