@@ -75,10 +75,10 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement `repo:register` IPC handler with absolute path resolution and `.git` directory validation (`src/main/ipc/repo-handlers.ts`)
-- [ ] T025 [US1] Implement `repo:list`, `repo:rename`, and `repo:remove` IPC handlers (`src/main/ipc/repo-handlers.ts`)
-- [ ] T026 [US1] Implement RepositoryList sidebar component with per-repo entry showing name and path (`src/renderer/components/sidebar/RepositoryList.tsx`)
-- [ ] T027 [US1] Implement AddRepositoryDialog with folder-path input, browse button, and inline validation feedback (`src/renderer/components/sidebar/AddRepositoryDialog.tsx`)
+- [X] T024 [US1] Implement `repo:register` IPC handler with absolute path resolution and `.git` directory validation (`src/main/ipc/repo-handlers.ts`)
+- [X] T025 [US1] Implement `repo:list`, `repo:rename`, and `repo:remove` IPC handlers (`src/main/ipc/repo-handlers.ts`)
+- [X] T026 [US1] Implement RepositoryList sidebar component with per-repo entry showing name and path (`src/renderer/components/sidebar/RepositoryList.tsx`)
+- [X] T027 [US1] Implement AddRepositoryDialog with folder-path input, browse button, and inline validation feedback (`src/renderer/components/sidebar/AddRepositoryDialog.tsx`)
 
 **Checkpoint**: User Story 1 fully functional — repository registration, duplicate detection, and invalid-path error all pass; data persists on app restart.
 

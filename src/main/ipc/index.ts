@@ -1,8 +1,9 @@
 import { registerSetupHandlers } from './setup-handlers.js';
+import { registerRepoHandlers } from './repo-handlers.js';
 
 export function registerAllHandlers(): void {
   registerSetupHandlers();
-  // repo handlers — registered in later task
+  registerRepoHandlers();
   // workspace handlers — registered in later task
   // terminal handlers — registered in later task
   // diff handlers — registered in later task

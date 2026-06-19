@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import { useUIStore } from '../store/ui-store';
+import RepositoryList from '../components/sidebar/RepositoryList.js';
 
 function MainLayout(): React.ReactElement {
   const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
@@ -123,10 +124,7 @@ function MainLayout(): React.ReactElement {
             hidden={activeTab !== 'repositories'}
             aria-label="Repositories list"
           >
-            {/* RepositoryList will be rendered here in a later task */}
-            <div className="main-layout__placeholder-panel" aria-label="Repository list placeholder">
-              <span className="main-layout__placeholder-text">No repositories yet</span>
-            </div>
+            <RepositoryList />
           </div>
         </div>
       </nav>
