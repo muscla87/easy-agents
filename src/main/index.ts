@@ -47,15 +47,17 @@ function createWindow(): void {
 app.setName('Easy Agents');
 
 app.whenReady().then(async () => {
-  // Dynamically import IPC handlers so they register on app ready
-  try {
-    const { registerAllHandlers } = await import('./ipc/index.js');
-    registerAllHandlers();
-  } catch {
-    // IPC handlers not yet implemented — safe to skip during development
-  }
-
   createWindow();
+
+  // Dynamically import IPC handlers so they register on app ready
+  if (mainWindow) {
+    try {
+      const { registerAllHandlers } = await import('./ipc/index.js');
+      registerAllHandlers(mainWindow);
+    } catch {
+      // IPC handlers not yet implemented — safe to skip during development
+    }
+  }
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

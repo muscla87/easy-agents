@@ -10,7 +10,7 @@ const config: ForgeConfig = {
     executableName: 'easy-agents',
   },
   rebuildConfig: {
-    onlyModules: ['better-sqlite3'],
+    onlyModules: ['better-sqlite3', 'node-pty'],
   },
   makers: [
     {

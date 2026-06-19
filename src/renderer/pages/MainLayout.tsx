@@ -1,13 +1,22 @@
 import React, { useId } from 'react';
-import { useUIStore } from '../store/ui-store';
+import { useUIStore } from '../store/ui-store.js';
+import { useWorkspaceStore } from '../store/workspace-store.js';
 import RepositoryList from '../components/sidebar/RepositoryList.js';
 import { WorkspaceList } from '../components/sidebar/WorkspaceList.js';
+import { WorkspaceView } from '../components/workspace/WorkspaceView.js';
+import { SetupBanner } from '../components/common/SetupBanner.js';
+import { EmptyState } from '../components/common/EmptyState.js';
 
 function MainLayout(): React.ReactElement {
   const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
   const activeTab = useUIStore((s) => s.activeTab);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const setActiveTab = useUIStore((s) => s.setActiveTab);
+  const setupStatus = useUIStore((s) => s.setupStatus);
+
+  const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
+  const workspaces = useWorkspaceStore((s) => s.workspaces);
+  const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId) ?? null;
 
   const baseId = useId();
   const sidebarNavId = `${baseId}-sidebar-nav`;
@@ -130,13 +139,17 @@ function MainLayout(): React.ReactElement {
       {/* Main content area */}
       <main
         className="main-layout__content"
-        role="main"
         aria-label="Workspace content"
+        style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
       >
-        {/* WorkspaceView will be rendered here in a later task */}
-        <div className="main-layout__content-placeholder">
-          <span>Select a workspace to get started</span>
-        </div>
+        {setupStatus !== null && !setupStatus.claudeCode.installed && (
+          <SetupBanner setupStatus={setupStatus} />
+        )}
+        {activeWorkspace !== null ? (
+          <WorkspaceView workspace={activeWorkspace} />
+        ) : (
+          <EmptyState title="Select a workspace to get started" />
+        )}
       </main>
     </div>
   );

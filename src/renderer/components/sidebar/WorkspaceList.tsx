@@ -12,6 +12,8 @@ export function WorkspaceList(): React.ReactElement {
   const error = useWorkspaceStore((s) => s.error);
   const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
   const clearError = useWorkspaceStore((s) => s.clearError);
+  const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
+  const setActiveWorkspace = useWorkspaceStore((s) => s.setActiveWorkspace);
 
   const repositories = useRepositoryStore((s) => s.repositories);
 
@@ -68,7 +70,16 @@ export function WorkspaceList(): React.ReactElement {
       {!loading && workspaces.length > 0 && (
         <ul role="list" className="workspace-list__items">
           {workspaces.map((ws) => (
-            <li key={ws.id} role="listitem" className="workspace-list__item">
+            <li
+              key={ws.id}
+              role="listitem"
+              className={`workspace-list__item${activeWorkspaceId === ws.id ? ' workspace-list__item--active' : ''}`}
+              onClick={() => { setActiveWorkspace(ws.id); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWorkspace(ws.id); } }}
+              tabIndex={0}
+              aria-selected={activeWorkspaceId === ws.id}
+              aria-label={`${ws.branchName} — ${ws.repositoryName}`}
+            >
               <span className="workspace-list__item-branch">{ws.branchName}</span>
               <span className="workspace-list__item-repo">{ws.repositoryName}</span>
               <StatusBadge status={ws.status} />
