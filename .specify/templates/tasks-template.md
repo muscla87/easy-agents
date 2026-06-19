@@ -96,7 +96,9 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T016 [US1] Add validation and error handling
 - [ ] T017 [US1] Add logging for user story 1 operations
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+- [ ] T0XX [US1] **Run-the-app verification (REQUIRED — Constitution VI)**: launch the real application and exercise this story end-to-end through its actual entry point (UI/CLI/API) on a fresh environment; confirm it boots with zero unhandled errors. Passing tests do NOT satisfy this.
+
+**Checkpoint**: At this point, User Story 1 MUST be fully functional and verified **in the running application** (not just passing tests), and independently testable
 
 ---
 
@@ -117,8 +119,9 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T021 [US2] Implement [Service] in src/services/[service].py
 - [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
 - [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T0XX [US2] **Run-the-app verification (REQUIRED — Constitution VI)**: launch the real application and exercise this story end-to-end; confirm a clean boot with zero unhandled errors.
 
-**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
+**Checkpoint**: At this point, User Stories 1 AND 2 MUST both work independently **in the running application** (not just passing tests)
 
 ---
 
@@ -138,8 +141,9 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
 - [ ] T027 [US3] Implement [Service] in src/services/[service].py
 - [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T0XX [US3] **Run-the-app verification (REQUIRED — Constitution VI)**: launch the real application and exercise this story end-to-end; confirm a clean boot with zero unhandled errors.
 
-**Checkpoint**: All user stories should now be independently functional
+**Checkpoint**: All user stories should now be independently functional **in the running application** (not just passing tests)
 
 ---
 
@@ -157,6 +161,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
 - [ ] TXXX Security hardening
 - [ ] TXXX Run quickstart.md validation
+- [ ] TXXX **Packaged-build smoke test (REQUIRED — Constitution VI)**: build the production/packaged artifact and launch it on a fresh environment; confirm all runtime assets (migrations, bundles, config) load and every story still works — not just the dev run.
 
 ---
 
@@ -250,3 +255,4 @@ With multiple developers:
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently
 - Avoid: vague tasks, same file conflicts, cross-story dependencies that break independence
+- **Working software over green tests (Constitution VI)**: a story is NOT done until it is verified in the running application. Tests MUST NOT mock away the app's own startup/wiring path (DB init, migrations, handler/route registration); at least one automated test must exercise the real boot. Runtime assets (migrations, bundles, config) MUST be confirmed present in the actual build output, not just in source.

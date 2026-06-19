@@ -1,20 +1,19 @@
 <!--
 SYNC IMPACT REPORT
-Version change: [TEMPLATE] → 1.0.0
-Modified principles: N/A — initial ratification from blank template
+Version change: 1.0.0 → 1.1.0
+Modified principles: N/A — no existing principle redefined
 Added sections:
-  - I. Code Quality (new)
-  - II. Test-First Development (new)
-  - III. Comprehensive Test Coverage (new)
-  - IV. User Experience Consistency (new)
-  - V. Performance by Design (new)
-  - Development Standards (new)
-  - Quality Gates (new)
-  - Governance (formalized from template stub)
+  - VI. Working Software Every Iteration (new principle)
+  - Quality Gates: added "Runtime smoke verification" row
+Rationale: Multiple "completed" tasks passed their test suites yet produced a
+  non-bootable app (database never initialized, migration assets missing from
+  the build, dev-server CSP blank screen, wrong PTY launcher). Root cause: tests
+  mocked away the real startup/wiring path and nothing launched the actual app.
+  Principle VI closes that gap — green tests are necessary but not sufficient.
 Templates requiring updates:
-  - .specify/templates/plan-template.md ✅ Constitution Check section references this file dynamically — no change needed
-  - .specify/templates/spec-template.md ✅ Success Criteria and Functional Requirements sections align with principles I, IV, V
-  - .specify/templates/tasks-template.md ✅ Phase structure, test-first notes, and Polish phase support all five principles
+  - .specify/templates/plan-template.md ✅ Constitution Check references this file dynamically — no change needed
+  - .specify/templates/spec-template.md ✅ no change needed
+  - .specify/templates/tasks-template.md ✅ per-story checkpoints + notes updated to require running-app verification
 Deferred TODOs: None
 -->
 
@@ -93,6 +92,33 @@ before shipping.
 - Resource-intensive operations (bulk data loads, heavy computation, large
   allocations) MUST be profiled and benchmarked as part of the implementation plan.
 
+### VI. Working Software Every Iteration (NON-NEGOTIABLE)
+
+A passing test suite is necessary but NEVER sufficient. Every iteration MUST
+produce an application that actually launches and performs the delivered
+behavior when run the way a user runs it. "Green tests, broken app" is a
+constitution violation — the running artifact, not the test report, is the
+definition of done.
+
+- Each user story MUST be verified by launching the real application and
+  exercising the story end-to-end through its actual entry point (UI, CLI, or
+  API) before it is marked complete — automated tests alone NEVER satisfy this.
+- Tests MUST NOT mock, stub, or bypass the application's own startup and wiring
+  path (database initialization, migration runs, IPC/route/handler
+  registration, dependency composition) in a way that lets a non-bootable build
+  pass. At least one automated test per feature MUST exercise the real
+  initialization path end-to-end.
+- Runtime assets required at execution time (migrations, schema/SQL files,
+  static bundles, icons, config) MUST be verified present and loadable in the
+  actual build output — BOTH the development run AND the packaged artifact — not
+  merely in source. Asset-bundling is part of the feature, not an afterthought.
+- The application MUST boot cleanly on a fresh environment (no pre-existing
+  state) with zero unhandled errors in the console/log as part of every story's
+  acceptance.
+- Swallowing startup or wiring failures (empty `catch` blocks around
+  composition/initialization code, silent fallbacks) is PROHIBITED. Such
+  failures MUST surface loudly and fail the boot.
+
 ## Development Standards
 
 All contributors MUST adhere to the following baseline practices across every
@@ -123,6 +149,7 @@ PR and a follow-up issue created before the merge proceeds.
 | Integration tests | Happy path + ≥ 1 failure path per story | PR review |
 | Performance budget | p95 latency within spec target | CI benchmark |
 | Accessibility audit | WCAG 2.1 AA, 0 critical violations | PR review |
+| Runtime smoke verification | App launches and the story works end-to-end in both the dev run and the packaged build, with 0 unhandled startup errors | Per-story acceptance |
 | Peer code review | ≥ 1 approval from non-author | PR merge gate |
 
 ## Governance
@@ -146,4 +173,4 @@ for clarifications and wording fixes.
 Violations MUST be flagged and resolved before merge; repeated violations from the
 same contributor warrant a team process discussion.
 
-**Version**: 1.0.0 | **Ratified**: 2026-06-19 | **Last Amended**: 2026-06-19
+**Version**: 1.1.0 | **Ratified**: 2026-06-19 | **Last Amended**: 2026-06-19
