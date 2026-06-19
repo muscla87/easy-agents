@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import type { WorkspaceWithPR } from '@shared/types/entities.js';
 import { FileExplorer } from './FileExplorer.js';
 import { TerminalPanel } from './TerminalPanel.js';
+import { DiffPanel } from './DiffPanel.js';
+import { CommentHistory } from './CommentHistory.js';
 
 interface WorkspaceViewProps {
   workspace: WorkspaceWithPR;
@@ -9,6 +11,7 @@ interface WorkspaceViewProps {
 
 export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactElement {
   const [shellOpen, setShellOpen] = useState(false);
+  const [commentsVersion, setCommentsVersion] = useState(0);
 
   return (
     <div
@@ -19,7 +22,7 @@ export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactEle
       {/* Left panel — file explorer */}
       <aside
         className="workspace-view__file-explorer"
-        style={{ width: '280px', flexShrink: 0, overflow: 'auto', borderRight: '1px solid var(--border-color, #333)' }}
+        style={{ width: '240px', flexShrink: 0, overflow: 'auto', borderRight: '1px solid var(--border-color, #333)' }}
         aria-label="File explorer"
       >
         <FileExplorer workspace={workspace} />
@@ -28,7 +31,7 @@ export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactEle
       {/* Center panel — terminals */}
       <div
         className="workspace-view__center"
-        style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
       >
         {/* Toolbar */}
         <div
@@ -71,13 +74,24 @@ export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactEle
         )}
       </div>
 
-      {/* Right panel — diff panel placeholder */}
+      {/* Right panel — review: diff (top) + sent-comment history (bottom) */}
       <div
-        className="diff-panel-placeholder"
-        style={{ width: '280px', flexShrink: 0, borderLeft: '1px solid var(--border-color, #333)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary, #888)' }}
-        aria-label="Diff panel (coming soon)"
+        className="workspace-view__review"
+        style={{ flex: '0 0 42%', minWidth: 360, flexShrink: 0, borderLeft: '1px solid var(--border-color, #333)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
+        aria-label="Review panel"
       >
-        Diff Panel (coming soon)
+        <div className="workspace-view__diff" style={{ flex: '1 1 70%', minHeight: 0, overflow: 'hidden' }}>
+          <DiffPanel
+            workspace={workspace}
+            onCommentsSent={() => { setCommentsVersion((v) => v + 1); }}
+          />
+        </div>
+        <div
+          className="workspace-view__comment-history"
+          style={{ flex: '1 1 30%', minHeight: 0, overflow: 'hidden', borderTop: '1px solid var(--border-color, #333)' }}
+        >
+          <CommentHistory workspace={workspace} refreshKey={commentsVersion} />
+        </div>
       </div>
     </div>
   );

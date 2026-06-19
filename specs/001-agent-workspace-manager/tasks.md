@@ -150,21 +150,21 @@ All paths relative to repository root. Source: `src/`, Tests: `tests/`.
 
 ### Tests for User Story 4 ⚠️ WRITE FIRST — MUST FAIL BEFORE IMPLEMENTATION
 
-- [ ] T054 [P] [US4] Write unit tests for `diff:getUncommitted` and `diff:getBranchDiff` handlers covering DiffResult shape, empty-diff case, and WORKTREE_NOT_ACCESSIBLE error (`tests/unit/ipc/diff-handlers.test.ts`)
-- [ ] T055 [P] [US4] Write unit tests for `comment:add`, `comment:sendAll`, `comment:listDraft`, `comment:listArchived`, and `comment:delete` handlers (`tests/unit/ipc/comment-handlers.test.ts`)
-- [ ] T056 [P] [US4] Write integration test for diff computation against a real git worktree with staged and unstaged file changes (`tests/integration/diff-computation.test.ts`)
-- [ ] T057 [US4] Write E2E test covering diff view, mode toggle, inline comment add, send-to-claude flow, and comment history; assert SC-003 (< 3s injection) and SC-004 (< 5s refresh) timing (`tests/e2e/review-comment.spec.ts`, `tests/e2e/diff-refresh.spec.ts`)
+- [X] T054 [P] [US4] Write unit tests for `diff:getUncommitted` and `diff:getBranchDiff` handlers covering DiffResult shape, empty-diff case, and WORKTREE_NOT_ACCESSIBLE error (`tests/unit/ipc/diff-handlers.test.ts`)
+- [X] T055 [P] [US4] Write unit tests for `comment:add`, `comment:sendAll`, `comment:listDraft`, `comment:listArchived`, and `comment:delete` handlers (`tests/unit/ipc/comment-handlers.test.ts`)
+- [X] T056 [P] [US4] Write integration test for diff computation against a real git worktree with staged and unstaged file changes (`tests/integration/diff-computation.test.ts`)
+- [X] T057 [US4] Write E2E test covering diff view, mode toggle, inline comment add, send-to-claude flow, and comment history; assert SC-003 (< 3s injection) and SC-004 (< 5s refresh) timing (`tests/e2e/review-comment.spec.ts`, `tests/e2e/diff-refresh.spec.ts`)
 
 ### Implementation for User Story 4
 
-- [ ] T058 [US4] Implement git diff computation: `git diff HEAD` for uncommitted mode and `git diff <baseBranch>...HEAD` for branch diff mode; parse into DiffResult shape (`src/main/git/diff-computer.ts`)
-- [ ] T059 [US4] Implement `diff:getUncommitted` and `diff:getBranchDiff` IPC handlers (`src/main/ipc/diff-handlers.ts`)
-- [ ] T060 [US4] Implement chokidar file watcher per workspace worktree directory; emit `diff:changed` push event on any file change (`src/main/git/file-watcher.ts`)
-- [ ] T061 [US4] Implement `comment:add`, `comment:listDraft`, `comment:listArchived`, and `comment:delete` IPC handlers (`src/main/ipc/comment-handlers.ts`)
-- [ ] T062 [US4] Implement `comment:sendAll`: format all draft comments as structured Markdown block, write to Claude PTY stdin, transition status to Sent (`src/main/ipc/comment-handlers.ts`)
-- [ ] T063 [US4] Implement DiffPanel component: Monaco diff widget, uncommitted/branch-diff mode toggle, auto-refresh on `diff:changed` event (debounced 500ms) (`src/renderer/components/workspace/DiffPanel.tsx`)
-- [ ] T064 [US4] Implement inline comment overlay on DiffPanel diff lines: click line to add comment, submit and delete actions, draft comment display (`src/renderer/components/workspace/DiffPanel.tsx`)
-- [ ] T065 [US4] Implement CommentHistory panel: list archived (Sent) comments per workspace ordered by sentAt DESC (`src/renderer/components/workspace/CommentHistory.tsx`)
+- [X] T058 [US4] Implement git diff computation: `git diff HEAD` for uncommitted mode and `git diff <baseBranch>...HEAD` for branch diff mode; parse into DiffResult shape (`src/main/git/diff-computer.ts`)
+- [X] T059 [US4] Implement `diff:getUncommitted` and `diff:getBranchDiff` IPC handlers (`src/main/ipc/diff-handlers.ts`)
+- [X] T060 [US4] Implement chokidar file watcher per workspace worktree directory; emit `diff:changed` push event on any file change (`src/main/git/file-watcher.ts`)
+- [X] T061 [US4] Implement `comment:add`, `comment:listDraft`, `comment:listArchived`, and `comment:delete` IPC handlers (`src/main/ipc/comment-handlers.ts`)
+- [X] T062 [US4] Implement `comment:sendAll`: format all draft comments as structured Markdown block, write to Claude PTY stdin, transition status to Sent (`src/main/ipc/comment-handlers.ts`)
+- [X] T063 [US4] Implement DiffPanel component: uncommitted/branch-diff mode toggle, auto-refresh on `diff:changed` event (debounced 500ms); renders parsed unified hunks directly rather than embedding Monaco (full-text + web-worker wiring is brittle in the packaged Electron build, and the parsed-hunk view supports the inline comment overlay natively) (`src/renderer/components/workspace/DiffPanel.tsx`)
+- [X] T064 [US4] Implement inline comment overlay on DiffPanel diff lines: click line to add comment, submit and delete actions, draft comment display (`src/renderer/components/workspace/DiffPanel.tsx`)
+- [X] T065 [US4] Implement CommentHistory panel: list archived (Sent) comments per workspace ordered by sentAt DESC (`src/renderer/components/workspace/CommentHistory.tsx`)
 
 **Checkpoint**: User Story 4 fully functional — diff updates within 5s, comments added and sent to Claude within 3s, history panel shows archived comments.
 

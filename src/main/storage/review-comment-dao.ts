@@ -44,6 +44,13 @@ export function insert(data: {
   );
 }
 
+export function findById(id: string): ReviewComment | null {
+  const row = getDatabase()
+    .prepare<string, ReviewCommentRow>('SELECT * FROM review_comments WHERE id = ?')
+    .get(id);
+  return row !== undefined ? rowToReviewComment(row) : null;
+}
+
 export function listDraft(workspaceId: string): ReviewComment[] {
   return getDatabase()
     .prepare<string, ReviewCommentRow>(

@@ -4,6 +4,8 @@ import { registerRepoHandlers } from './repo-handlers.js';
 import { registerWorkspaceHandlers } from './workspace-handlers.js';
 import { registerTerminalHandlers } from './terminal-handlers.js';
 import { registerFsHandlers } from './fs-handlers.js';
+import { registerDiffHandlers } from './diff-handlers.js';
+import { registerCommentHandlers } from './comment-handlers.js';
 
 export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerSetupHandlers();
@@ -11,8 +13,7 @@ export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerWorkspaceHandlers();
   registerTerminalHandlers(mainWindow);
   registerFsHandlers();
-  // diff handlers — registered in later task
-  // comment handlers — registered in later task
+  registerDiffHandlers(mainWindow);
+  registerCommentHandlers();
   // pr handlers — registered in later task
-  // utility handlers — registered in later task
 }
