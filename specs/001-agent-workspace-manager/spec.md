@@ -56,8 +56,8 @@ new worktree entry appears in the workspace list with status "Started".
    workspace creation, **Then** the app presents a pre-filled funny branch name
    the user can accept or replace with a custom name.
 2. **Given** the user confirms workspace creation, **When** the worktree is set up,
-   **Then** the new workspace appears in the workspace list with status "Started"
-   and displays the branch name and source repository.
+   **Then** the new workspace appears in the sidebar tree nested under its source
+   repository, showing the branch name and a status of "Started".
 3. **Given** the generated or custom branch name already exists in the repository,
    **When** the user attempts to create the workspace, **Then** the app warns the
    user of the conflict and prompts them to choose a different name.
@@ -144,9 +144,9 @@ the list, and deleting a workspace (with and without pending changes).
 
 **Acceptance Scenarios**:
 
-1. **Given** a workspace exists, **When** the user changes its status, **Then** the
-   new status is reflected immediately in the workspace list and persists across
-   app restarts.
+1. **Given** a workspace exists, **When** the user changes its status via the
+   color-coded status control on its entry, **Then** the new status is reflected
+   immediately (the indicator's color updates) and persists across app restarts.
 2. **Given** a branch has an associated pull request on the git hosting platform,
    **When** the workspace list loads, **Then** the PR number/title and a link to
    it are displayed alongside the workspace entry.
@@ -207,7 +207,9 @@ the list, and deleting a workspace (with and without pending changes).
 - **FR-010**: Users MUST be able to assign one of four statuses to each workspace:
   Started, In Progress, Waiting For Review, Merged. Status transitions are freely
   assignable — any status may be set at any time regardless of current status,
-  with no enforced ordering or terminal states.
+  with no enforced ordering or terminal states. Each workspace entry MUST surface
+  its current status as a color-coded indicator, and that indicator MUST itself be
+  the control used to change the status.
 - **FR-011**: The workspace list MUST display the PR title, number, and a direct
   link for any pull request detected on the supported git hosting platform for
   the workspace's branch; PR lookup MUST use the system's existing `gh` CLI
@@ -227,6 +229,10 @@ the list, and deleting a workspace (with and without pending changes).
   as read-only history above the new session so the developer retains context.
 - **FR-014**: Registered repositories and workspace metadata MUST persist across
   application restarts.
+- **FR-015**: The sidebar MUST organize workspaces as a tree, grouping each
+  workspace under its source repository as a collapsible parent node. Each
+  repository node MUST provide a control to create a new workspace within it, and
+  each workspace entry MUST expose its delete control as an icon affordance.
 
 ### Key Entities
 

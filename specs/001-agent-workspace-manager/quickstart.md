@@ -44,12 +44,13 @@ Before running any scenario, ensure:
 **Prerequisites**: At least one repository registered (Scenario 1 passed).
 
 **Steps**:
-1. Select the registered repository in the sidebar.
-2. Click "New Workspace".
+1. In the Workspaces sidebar, find the registered repository node (repositories are
+   the collapsible parents of the workspace tree).
+2. Click the "+" (New workspace) control on that repository node.
 3. **Expected**: A dialog appears with a pre-filled funny branch name (e.g., `cosmic-badger`).
 4. Accept the generated name. Confirm creation.
-5. **Expected**: New workspace appears in the workspace list with status "Started" and
-   the branch name and repository displayed.
+5. **Expected**: New workspace appears nested under its repository in the sidebar tree,
+   showing the branch name and a color-coded status icon (grey = "Started").
 6. Open the workspace.
 7. **Expected**: Workspace view shows three panels: embedded Claude terminal (active),
    file explorer (tree of worktree directory), and diff panel (showing "nothing to review").
@@ -117,17 +118,19 @@ Before running any scenario, ensure:
 **Prerequisites**: At least two workspaces exist.
 
 **Steps**:
-1. In the workspace list, change a workspace's status from "Started" to "Waiting For Review".
-2. **Expected**: Status badge updates immediately in the list.
+1. On a workspace entry, click its color-coded status icon and pick "Waiting For
+   Review" from the dropdown.
+2. **Expected**: The status icon's color updates immediately (e.g. to the "waiting"
+   color) in the tree.
 3. Close and reopen the app.
 4. **Expected**: Status is still "Waiting For Review" (persisted via SQLite).
-5. Change the status back to "In Progress" (verify free reversal works).
+5. Change the status back to "In Progress" via the same icon dropdown (verify free reversal works).
 6. **Expected**: Status updates to "In Progress" with no error.
 7. If the repo has a real GitHub remote with a PR open for the workspace branch:
    verify the PR number, title, and link appear in the workspace list entry.
-8. Select a workspace with no uncommitted changes. Click delete. Confirm.
+8. Hover a workspace with no uncommitted changes; click the delete icon that appears. Confirm.
 9. **Expected**: Workspace removed from list; worktree directory deleted from disk.
-10. Make a file change in a second workspace's worktree. Click delete on that workspace.
+10. Make a file change in a second workspace's worktree. Hover it and click its delete icon.
 11. **Expected**: App shows a warning: "This workspace has N file(s) with uncommitted
     changes. Deleting will permanently discard them. Confirm?"
 12. Cancel. Verify the workspace is still present.
