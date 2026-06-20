@@ -178,7 +178,7 @@ export function registerWorkspaceHandlers(): void {
   handle('workspace:setStatus', (_event, args: WorkspaceSetStatusArgs) =>
     handleWorkspaceSetStatus(args),
   );
-  handle('workspace:getPendingChanges', (_event, args: WorkspaceGetPendingChangesArgs) =>
+  handle('workspace:getPendingChangesCount', (_event, args: WorkspaceGetPendingChangesArgs) =>
     handleWorkspaceGetPendingChanges(args),
   );
   handle('workspace:delete', (_event, args: WorkspaceDeleteArgs) =>

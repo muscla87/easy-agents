@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import type { WorkspaceWithPR, FileTreeNode } from '@shared/types/entities.js';
+import { errorMessage } from '../../lib/ipc-error.js';
 
 interface FileExplorerProps {
   workspace: WorkspaceWithPR;
@@ -93,7 +94,7 @@ export function FileExplorer({ workspace }: FileExplorerProps): React.ReactEleme
         setLoading(false);
       })
       .catch((err: unknown) => {
-        setError(String(err));
+        setError(errorMessage(err));
         setLoading(false);
       });
   }, [workspace.worktreePath]);
@@ -119,7 +120,7 @@ export function FileExplorer({ workspace }: FileExplorerProps): React.ReactEleme
               setExpanded((prev) => new Set(prev).add(path));
             })
             .catch((err: unknown) => {
-              setError(String(err));
+              setError(errorMessage(err));
             });
         } else {
           setExpanded((prev) => new Set(prev).add(path));

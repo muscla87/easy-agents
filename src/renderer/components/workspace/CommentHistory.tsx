@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { WorkspaceWithPR, ReviewComment } from '@shared/types/entities.js';
+import { errorMessage } from '../../lib/ipc-error.js';
 
 /**
  * CommentHistory (US4 / T065). Lists the archived (Sent) review comments for a
@@ -24,7 +25,7 @@ export function CommentHistory({ workspace, refreshKey }: CommentHistoryProps): 
         if (!cancelled) setComments(list);
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(String(err));
+        if (!cancelled) setError(errorMessage(err));
       });
     return () => {
       cancelled = true;

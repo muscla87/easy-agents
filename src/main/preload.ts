@@ -49,13 +49,12 @@ async function invoke<T>(channel: string, args?: unknown): Promise<T> {
   const res = (await ipcRenderer.invoke(channel, args)) as IpcEnvelope<T> | T;
   if (res !== null && typeof res === 'object' && 'ok' in res) {
     if (res.ok) return res.value;
-    const err = new Error(res.error.message) as Error & {
-      code?: string;
-      detail?: unknown;
-    };
-    err.code = res.error.code;
-    err.detail = res.error.detail;
-    throw err;
+    // Electron's contextBridge reconstructs a thrown Error in the renderer world
+    // and strips non-standard own properties (`.code`, `.detail`), leaving only
+    // `message`/`stack`. Rejecting with a plain object instead preserves all
+    // fields across the bridge. The shape matches the `IpcError` interface so
+    // renderer code can branch on `err.code` and still read `err.message`.
+    throw { code: res.error.code, message: res.error.message, detail: res.error.detail };
   }
   return res;
 }

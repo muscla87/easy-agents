@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, session, shell } from 'electron';
 import path from 'path';
 
 // Declare Vite-injected constants for type-checking
@@ -35,6 +35,15 @@ function createWindow(): void {
         'Content-Security-Policy': [csp],
       },
     });
+  });
+
+  // Open external links (e.g. PR URLs) in the user's default browser rather
+  // than navigating the app window.
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//.test(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
   });
 
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {

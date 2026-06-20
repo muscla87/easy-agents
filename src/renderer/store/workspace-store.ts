@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { WorkspaceWithPR, WorkspaceStatus } from '@shared/types';
 import { killWorkspaceSessions } from '../terminal/session-registry.js';
+import { errorMessage } from '../lib/ipc-error.js';
 
 interface WorkspaceState {
   workspaces: WorkspaceWithPR[];
@@ -31,7 +32,7 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set)
       const workspaces = await window.api.workspace.list();
       set({ workspaces, loading: false });
     } catch (err) {
-      set({ error: String(err), loading: false });
+      set({ error: errorMessage(err), loading: false });
     }
   },
 

@@ -6,6 +6,7 @@ import { registerTerminalHandlers } from './terminal-handlers.js';
 import { registerFsHandlers } from './fs-handlers.js';
 import { registerDiffHandlers } from './diff-handlers.js';
 import { registerCommentHandlers } from './comment-handlers.js';
+import { registerPrHandlers } from './pr-handlers.js';
 
 export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerSetupHandlers();
@@ -15,5 +16,5 @@ export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerFsHandlers();
   registerDiffHandlers(mainWindow);
   registerCommentHandlers();
-  // pr handlers — registered in later task
+  registerPrHandlers(mainWindow);
 }

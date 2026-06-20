@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Repository } from '@shared/types';
+import { errorMessage } from '../lib/ipc-error.js';
 
 interface RepositoryState {
   repositories: Repository[];
@@ -26,7 +27,7 @@ export const useRepositoryStore = create<RepositoryState & RepositoryActions>((s
       const repositories = await window.api.repo.list();
       set({ repositories, loading: false });
     } catch (err) {
-      set({ error: String(err), loading: false });
+      set({ error: errorMessage(err), loading: false });
     }
   },
 

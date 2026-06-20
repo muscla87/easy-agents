@@ -54,9 +54,9 @@ test.describe('Workspace Creation', () => {
     await page.getByRole('button', { name: /create/i }).click();
 
     await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 5000 });
-    // Target the status badge specifically (exact match avoids colliding with
-    // the "Select a workspace to get started" empty-state heading).
-    await expect(page.getByText('Started', { exact: true })).toBeVisible();
+    // Target the status badge specifically (the status picker added in US5 also
+    // renders a "Started" <option>, so scope to the badge element).
+    await expect(page.locator('.status-badge')).toHaveText('Started');
   });
 
   test('custom branch name override', async ({ page }) => {
