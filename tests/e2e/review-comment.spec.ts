@@ -1,4 +1,5 @@
 import { test, expect } from './electron-fixture';
+import { assertA11y } from './axe-helper';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
@@ -48,6 +49,10 @@ test('add an inline comment, send to Claude, and see it in history (SC-003)', as
   // Open workspace; wait for diff panel.
   await page.getByRole('listitem').first().click();
   await expect(page.locator('.diff-panel')).toBeVisible({ timeout: 10000 });
+
+  // Accessibility gate: the review UI (diff panel toolbar, file tree, terminal,
+  // comment history) must have no critical/serious WCAG 2.1 A/AA violations.
+  await assertA11y(page);
 
   // Create a change so there are diff lines to comment on.
   const worktreePath = path.join(rootDir, '.worktrees', branchName);

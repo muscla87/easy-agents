@@ -10,7 +10,7 @@ interface TreeItemProps {
   node: FileTreeNode;
   worktreePath: string;
   expanded: Set<string>;
-  children: Map<string, FileTreeNode[]>;
+  childMap: Map<string, FileTreeNode[]>;
   onToggle: (node: FileTreeNode) => void;
   level: number;
 }
@@ -19,13 +19,13 @@ function TreeItem({
   node,
   worktreePath,
   expanded,
-  children,
+  childMap,
   onToggle,
   level,
 }: TreeItemProps): React.ReactElement {
   const isDirectory = node.type === 'directory';
   const isExpanded = expanded.has(node.relativePath);
-  const childNodes = children.get(node.relativePath) ?? [];
+  const childNodes = childMap.get(node.relativePath) ?? [];
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>): void {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -35,14 +35,17 @@ function TreeItem({
   }
 
   return (
-    <div role="treeitem" aria-expanded={isDirectory ? isExpanded : undefined}>
+    <div
+      role="treeitem"
+      aria-expanded={isDirectory ? isExpanded : undefined}
+      aria-label={node.name}
+      tabIndex={0}
+      onClick={() => { if (isDirectory) onToggle(node); }}
+      onKeyDown={handleKeyDown}
+    >
       <div
         className={`file-explorer__item file-explorer__item--level-${level}`}
         style={{ paddingLeft: `${level * 16 + 8}px` }}
-        onClick={() => { if (isDirectory) onToggle(node); }}
-        onKeyDown={handleKeyDown}
-        tabIndex={0}
-        aria-label={node.name}
       >
         <span className="file-explorer__item-icon" aria-hidden="true">
           {isDirectory ? (isExpanded ? '📂' : '📁') : '📄'}
@@ -62,7 +65,7 @@ function TreeItem({
               node={child}
               worktreePath={worktreePath}
               expanded={expanded}
-              children={children}
+              childMap={childMap}
               onToggle={onToggle}
               level={level + 1}
             />
@@ -154,7 +157,7 @@ export function FileExplorer({ workspace }: FileExplorerProps): React.ReactEleme
           node={node}
           worktreePath={workspace.worktreePath}
           expanded={expanded}
-          children={childMap}
+          childMap={childMap}
           onToggle={handleToggle}
           level={0}
         />

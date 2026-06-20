@@ -1,4 +1,5 @@
 import { test, expect } from './electron-fixture';
+import { assertA11y } from './axe-helper';
 import type { Page } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
@@ -48,7 +49,10 @@ async function openNewWorkspaceDialog(page: Page): Promise<void> {
 test.describe('Workspace Creation', () => {
   test('happy path — auto-name pre-filled, workspace created with status Started', async ({ page }) => {
     await registerRepo(page, gitRepoPath);
+
+    // Scan the new-workspace dialog while open (focus, labelling, form input).
     await openNewWorkspaceDialog(page);
+    await assertA11y(page);
 
     // Accept the auto-name and create.
     await page.getByRole('button', { name: /create/i }).click();
@@ -57,6 +61,9 @@ test.describe('Workspace Creation', () => {
     // Target the status badge specifically (the status picker added in US5 also
     // renders a "Started" <option>, so scope to the badge element).
     await expect(page.locator('.status-badge')).toHaveText('Started');
+
+    // Accessibility gate: the workspaces tree with a created workspace.
+    await assertA11y(page);
   });
 
   test('custom branch name override', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { test, expect } from './electron-fixture';
+import { assertA11y } from './axe-helper';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
@@ -55,6 +56,11 @@ test.describe('Workspace Work (US3)', () => {
 
     // Terminal panel should be visible
     await expect(page.locator('.xterm')).toBeVisible({ timeout: 10000 });
+
+    // Accessibility gate: the full workspace view (file tree, toolbar,
+    // terminal, diff + comment-history panels) must be free of critical/serious
+    // WCAG 2.1 A/AA violations.
+    await assertA11y(page);
   });
 
   test('file explorer shows repository files and expands directories', async ({ page }) => {

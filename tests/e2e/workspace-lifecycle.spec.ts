@@ -1,4 +1,5 @@
 import { test, expect } from './electron-fixture';
+import { assertA11y } from './axe-helper';
 import type { Page } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
@@ -52,6 +53,10 @@ test('status change is reflected in the badge', async ({ page }) => {
   await createWorkspace(page, `life-status-${Date.now()}`);
 
   await expect(page.locator('.status-badge')).toHaveText('Started');
+
+  // Accessibility gate: workspaces tree with the status badge and status
+  // picker (combobox) rendered.
+  await assertA11y(page);
 
   await page.getByRole('combobox', { name: /change status/i }).selectOption('WaitingForReview');
 

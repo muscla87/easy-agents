@@ -90,7 +90,7 @@ export function WorkspaceList(): React.ReactElement {
         onClick={() => { setActiveWorkspace(ws.id); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWorkspace(ws.id); } }}
         tabIndex={0}
-        aria-selected={activeWorkspaceId === ws.id}
+        aria-current={activeWorkspaceId === ws.id ? 'true' : undefined}
         aria-label={`${ws.branchName} — ${ws.repositoryName}`}
       >
         <div className="workspace-list__item-row" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>

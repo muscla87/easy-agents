@@ -1,4 +1,5 @@
 import { test, expect } from './electron-fixture';
+import { assertA11y } from './axe-helper';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
@@ -53,6 +54,21 @@ test.describe('Repository Registration', () => {
     // list — the repo also appears (grouped) in the Workspaces tab tree.
     const repoName = path.basename(gitRepoPath);
     await expect(page.locator('.repo-list__item-name', { hasText: repoName })).toBeVisible();
+
+    // Accessibility gate: the primary UI with a registered repo must have no
+    // critical/serious WCAG 2.1 A/AA violations.
+    await assertA11y(page);
+  });
+
+  test('a11y — repository tab and add-repository dialog have no WCAG violations', async ({ page }) => {
+    await page.getByRole('tab', { name: 'Repositories' }).click();
+    // Scan the base repositories view.
+    await assertA11y(page);
+
+    // Scan again with the modal dialog open (focus trap, labelling, form fields).
+    await page.getByRole('button', { name: /add repository/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await assertA11y(page);
   });
 
   test('ALREADY_REGISTERED — duplicate path shows inline error', async ({ page }) => {
