@@ -6,8 +6,12 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],
-    include: ['tests/unit/**/*.test.ts', 'tests/integration/**/*.test.ts'],
-    exclude: ['tests/e2e/**', 'node_modules/**'],
+    // Default run = unit tests only. They mock all native modules, so they are
+    // ABI-independent and always green under the system Node. Integration tests
+    // load real native addons and run via `npm run test:integration` against a
+    // Node-ABI rebuild (see vitest.integration.config.ts + scripts/rebuild-native.mjs).
+    include: ['tests/unit/**/*.test.ts'],
+    exclude: ['tests/e2e/**', 'tests/integration/**', 'node_modules/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'html'],

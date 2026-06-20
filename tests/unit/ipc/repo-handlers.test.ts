@@ -110,15 +110,13 @@ describe('handleRepoRemove', () => {
     expect(mockDao.remove).toHaveBeenCalledWith(MOCK_REPO_A.id);
   });
 
-  it('NOT_FOUND: throws IpcError with code NOT_FOUND when findByPath returns null', async () => {
-    // Either no repo found by id in list(), or findByPath returns null — either
-    // way the handler must surface NOT_FOUND. We stub findByPath to return null
-    // to cover the case where the id resolves but the path lookup fails.
+  it('NOT_FOUND: throws IpcError with code NOT_FOUND when the id is not present in list()', async () => {
+    // The handler resolves existence from list() by id. When no row matches the
+    // given id, it must surface NOT_FOUND and never call remove().
     mockDao.list.mockReturnValue([MOCK_REPO_A]);
-    mockDao.findByPath.mockReturnValue(null);
 
     await expect(
-      handleRepoRemove({ id: MOCK_REPO_A.id }),
+      handleRepoRemove({ id: 'nonexistent-id' }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
 
     expect(mockDao.remove).not.toHaveBeenCalled();

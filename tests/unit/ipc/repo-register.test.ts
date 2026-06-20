@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import path from 'path';
 import type { Repository } from '@shared/types/entities.js';
 
 // DAO mock — must be hoisted before the module under test is imported
@@ -23,10 +24,18 @@ import { handleRepoRegister } from '../../../src/main/ipc/repo-handlers.js';
 const mockDao = vi.mocked(dao);
 const mockExistsSync = vi.mocked(fs.existsSync);
 
+// The handler resolves the incoming path with path.resolve(), which yields a
+// platform-native absolute path (e.g. C:\... on win32, /... on POSIX). Build all
+// fixtures the same way so the mocks compare against what the handler actually sees.
+const PROJECT_DIR = path.resolve('/home/user/my-project');
+const PROJECT_GIT = path.join(PROJECT_DIR, '.git');
+const PLAIN_DIR = path.resolve('/home/user/plain-dir');
+const MISSING_DIR = path.resolve('/nonexistent/path');
+
 const MOCK_REPO: Repository = {
   id: 'repo-uuid-1',
   name: 'my-project',
-  absolutePath: '/home/user/my-project',
+  absolutePath: PROJECT_DIR,
   createdAt: '2026-01-01T00:00:00.000Z',
   lastAccessedAt: '2026-01-01T00:00:00.000Z',
 };
@@ -40,15 +49,15 @@ describe('handleRepoRegister', () => {
     mockExistsSync.mockImplementation((p) => {
       const normalized = String(p);
       // Both the directory and its .git subdirectory exist
-      return normalized === '/home/user/my-project' || normalized === '/home/user/my-project/.git';
+      return normalized === PROJECT_DIR || normalized === PROJECT_GIT;
     });
     mockDao.findByPath.mockReturnValue(null);
     mockDao.insert.mockReturnValue(MOCK_REPO);
 
-    const result = await handleRepoRegister({ path: '/home/user/my-project' });
+    const result = await handleRepoRegister({ path: PROJECT_DIR });
 
     expect(result).toEqual(MOCK_REPO);
-    expect(mockDao.findByPath).toHaveBeenCalledWith('/home/user/my-project');
+    expect(mockDao.findByPath).toHaveBeenCalledWith(PROJECT_DIR);
     expect(mockDao.insert).toHaveBeenCalledOnce();
   });
 
@@ -56,7 +65,7 @@ describe('handleRepoRegister', () => {
     mockExistsSync.mockReturnValue(false);
 
     await expect(
-      handleRepoRegister({ path: '/nonexistent/path' }),
+      handleRepoRegister({ path: MISSING_DIR }),
     ).rejects.toMatchObject({ code: 'INVALID_PATH' });
 
     expect(mockDao.insert).not.toHaveBeenCalled();
@@ -66,11 +75,11 @@ describe('handleRepoRegister', () => {
     mockExistsSync.mockImplementation((p) => {
       const normalized = String(p);
       // Directory exists but .git does not
-      return normalized === '/home/user/plain-dir';
+      return normalized === PLAIN_DIR;
     });
 
     await expect(
-      handleRepoRegister({ path: '/home/user/plain-dir' }),
+      handleRepoRegister({ path: PLAIN_DIR }),
     ).rejects.toMatchObject({ code: 'NOT_A_GIT_REPO' });
 
     expect(mockDao.insert).not.toHaveBeenCalled();
@@ -79,15 +88,12 @@ describe('handleRepoRegister', () => {
   it('ALREADY_REGISTERED: throws IpcError with code ALREADY_REGISTERED when path is already in the DAO', async () => {
     mockExistsSync.mockImplementation((p) => {
       const normalized = String(p);
-      return (
-        normalized === '/home/user/my-project' ||
-        normalized === '/home/user/my-project/.git'
-      );
+      return normalized === PROJECT_DIR || normalized === PROJECT_GIT;
     });
     mockDao.findByPath.mockReturnValue(MOCK_REPO);
 
     await expect(
-      handleRepoRegister({ path: '/home/user/my-project' }),
+      handleRepoRegister({ path: PROJECT_DIR }),
     ).rejects.toMatchObject({ code: 'ALREADY_REGISTERED' });
 
     expect(mockDao.insert).not.toHaveBeenCalled();
