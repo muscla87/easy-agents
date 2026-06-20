@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ErrorBanner, EmptyState } from '../common/index.js';
+import { ErrorBanner, EmptyState, Button } from '../common/index.js';
 import { useWorkspaceStore } from '../../store/workspace-store.js';
 import { useRepositoryStore } from '../../store/repository-store.js';
 import { StatusBadge } from './StatusBadge.js';
 import { NewWorkspaceDialog } from '../workspace/NewWorkspaceDialog.js';
 import { DeleteWorkspaceDialog } from '../workspace/DeleteWorkspaceDialog.js';
-import type { WorkspaceWithPR, WorkspaceStatus } from '../../../shared/types/entities.js';
+import AddRepositoryDialog from './AddRepositoryDialog.js';
+import { DeleteRepositoryDialog } from './DeleteRepositoryDialog.js';
+import type { WorkspaceWithPR, WorkspaceStatus, Repository } from '../../../shared/types/entities.js';
 import { errorCode } from '../../lib/ipc-error.js';
 
 const STATUS_OPTIONS: { value: WorkspaceStatus; label: string }[] = [
@@ -29,17 +31,21 @@ export function WorkspaceList(): React.ReactElement {
   const updateWorkspacePR = useWorkspaceStore((s) => s.updateWorkspacePR);
 
   const repositories = useRepositoryStore((s) => s.repositories);
+  const fetchRepositories = useRepositoryStore((s) => s.fetchRepositories);
 
   // The repo whose "add workspace" button was clicked (drives the dialog).
   const [newWsRepoId, setNewWsRepoId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WorkspaceWithPR | null>(null);
+  const [addRepoOpen, setAddRepoOpen] = useState(false);
+  const [deleteRepoTarget, setDeleteRepoTarget] = useState<Repository | null>(null);
   const [ghUnavailable, setGhUnavailable] = useState(false);
   // Repos are expanded by default; this tracks the ones the user collapsed.
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     void fetchWorkspaces();
-  }, [fetchWorkspaces]);
+    void fetchRepositories();
+  }, [fetchWorkspaces, fetchRepositories]);
 
   // Fetch PR data for each workspace, and listen for background poll updates.
   useEffect(() => {
@@ -158,6 +164,14 @@ export function WorkspaceList(): React.ReactElement {
     <div className="workspace-list workspace-tree">
       <div className="workspace-list__header">
         <span className="workspace-list__title">Workspaces</span>
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={() => { setAddRepoOpen(true); }}
+          aria-label="Add repository"
+        >
+          + Add repository
+        </Button>
       </div>
 
       {error !== null && <ErrorBanner message={error} onDismiss={clearError} />}
@@ -177,7 +191,7 @@ export function WorkspaceList(): React.ReactElement {
       {!loading && repositories.length === 0 && (
         <EmptyState
           title="No repositories yet"
-          description="Add a repository in the Repositories tab to start creating workspaces."
+          description="Use “+ Add repository” above to start creating workspaces."
         />
       )}
 
@@ -216,6 +230,23 @@ export function WorkspaceList(): React.ReactElement {
                       <path d="M7 2.5v9M2.5 7h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                     </svg>
                   </button>
+                  <button
+                    type="button"
+                    className="workspace-tree__repo-delete-btn"
+                    aria-label={`Remove repository ${repo.name}`}
+                    title={`Remove repository ${repo.name}`}
+                    onClick={() => { setDeleteRepoTarget(repo); }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <path
+                        d="M2.5 3.5h9M5.5 3.5V2.5h3v1M3.5 3.5l.5 8h6l.5-8M6 5.5v4M8 5.5v4"
+                        stroke="currentColor"
+                        strokeWidth="1.1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
                 </div>
 
                 {isExpanded && (
@@ -245,6 +276,19 @@ export function WorkspaceList(): React.ReactElement {
         workspace={deleteTarget}
         onClose={() => { setDeleteTarget(null); }}
         onDeleted={() => { void fetchWorkspaces(); }}
+      />
+
+      <AddRepositoryDialog
+        open={addRepoOpen}
+        onClose={() => { setAddRepoOpen(false); }}
+      />
+
+      <DeleteRepositoryDialog
+        open={deleteRepoTarget !== null}
+        repository={deleteRepoTarget}
+        workspaceCount={deleteRepoTarget !== null ? workspacesForRepo(deleteRepoTarget.id).length : 0}
+        onClose={() => { setDeleteRepoTarget(null); }}
+        onDeleted={() => { void fetchRepositories(); void fetchWorkspaces(); }}
       />
     </div>
   );

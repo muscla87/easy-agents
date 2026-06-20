@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { handle } from './registry.js';
 import * as repoDao from '../storage/repository-dao.js';
+import * as workspaceDao from '../storage/workspace-dao.js';
 import type {
   IpcError,
   RepoRegisterArgs,
@@ -53,6 +54,17 @@ export async function handleRepoRemove(args: RepoRemoveArgs): Promise<void> {
   if (!exists) {
     throw ipcError('NOT_FOUND', `Repository not found: ${args.id}`);
   }
+
+  // Block deletion while the repository still owns workspaces — the user must
+  // delete those workspaces first. Mirrors the UI guard so it can't be bypassed.
+  const hasWorkspaces = workspaceDao.list().some((w) => w.repositoryId === args.id);
+  if (hasWorkspaces) {
+    throw ipcError(
+      'HAS_WORKSPACES',
+      'Cannot delete a repository that still has workspaces. Delete its workspaces first.',
+    );
+  }
+
   repoDao.remove(args.id);
 }
 

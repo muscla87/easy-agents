@@ -10,6 +10,12 @@ vi.mock('../../../src/main/storage/repository-dao.js', () => ({
   remove: vi.fn(),
 }));
 
+// workspace DAO mock — repo-handlers consults it to block deletion when a repo
+// still owns workspaces.
+vi.mock('../../../src/main/storage/workspace-dao.js', () => ({
+  list: vi.fn(() => []),
+}));
+
 // fs mock — must be hoisted before the module under test is imported
 vi.mock('fs', () => ({
   default: { existsSync: vi.fn() },
@@ -17,6 +23,7 @@ vi.mock('fs', () => ({
 }));
 
 import * as dao from '../../../src/main/storage/repository-dao.js';
+import * as workspaceDao from '../../../src/main/storage/workspace-dao.js';
 import {
   handleRepoList,
   handleRepoRename,
@@ -24,6 +31,7 @@ import {
 } from '../../../src/main/ipc/repo-handlers.js';
 
 const mockDao = vi.mocked(dao);
+const mockWorkspaceDao = vi.mocked(workspaceDao);
 
 const MOCK_REPO_A: Repository = {
   id: 'repo-uuid-a',
@@ -43,6 +51,8 @@ const MOCK_REPO_B: Repository = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Default: no workspaces, so deletion is allowed unless a test overrides this.
+  mockWorkspaceDao.list.mockReturnValue([]);
 });
 
 // ---------------------------------------------------------------------------
@@ -118,6 +128,28 @@ describe('handleRepoRemove', () => {
     await expect(
       handleRepoRemove({ id: 'nonexistent-id' }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    expect(mockDao.remove).not.toHaveBeenCalled();
+  });
+
+  it('HAS_WORKSPACES: refuses to delete a repository that still owns workspaces', async () => {
+    mockDao.list.mockReturnValue([MOCK_REPO_A]);
+    mockWorkspaceDao.list.mockReturnValue([
+      {
+        id: 'ws-1',
+        repositoryId: MOCK_REPO_A.id,
+        branchName: 'feature/x',
+        worktreePath: '/tmp/wt',
+        baseBranch: 'main',
+        status: 'Started',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ]);
+
+    await expect(
+      handleRepoRemove({ id: MOCK_REPO_A.id }),
+    ).rejects.toMatchObject({ code: 'HAS_WORKSPACES' });
 
     expect(mockDao.remove).not.toHaveBeenCalled();
   });

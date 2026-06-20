@@ -29,7 +29,6 @@ test('diff panel refreshes within 5s after a file is saved (SC-004)', async ({ p
   const branchName = `diff-refresh-${Date.now()}`;
 
   // Register repo
-  await page.getByRole('tab', { name: 'Repositories' }).click();
   await page.getByRole('button', { name: /add repository/i }).click();
   await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
   await page.getByRole('button', { name: /register repository/i }).click();

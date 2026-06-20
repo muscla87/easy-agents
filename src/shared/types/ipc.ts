@@ -98,6 +98,18 @@ export type CommentDeleteResult = void;
 export interface PrFetchArgs { workspaceId: string }
 export type PrFetchResult = PullRequest | null;
 
+// ── Settings IPC ────────────────────────────────────────────────────────────
+
+export interface SettingsGetArgs { key: string }
+export type SettingsGetResult = string | null;
+
+export interface SettingsSetArgs { key: string; value: string }
+export type SettingsSetResult = void;
+
+// ── Dialog IPC ──────────────────────────────────────────────────────────────
+
+export type DialogPickFolderResult = string | null;
+
 // ── Setup IPC ───────────────────────────────────────────────────────────────
 
 export type SetupCheckResult = SetupStatus;

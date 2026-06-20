@@ -30,6 +30,7 @@ function TreeItem({
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>): void {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      e.stopPropagation();
       if (isDirectory) onToggle(node);
     }
   }
@@ -40,7 +41,7 @@ function TreeItem({
       aria-expanded={isDirectory ? isExpanded : undefined}
       aria-label={node.name}
       tabIndex={0}
-      onClick={() => { if (isDirectory) onToggle(node); }}
+      onClick={(e) => { e.stopPropagation(); if (isDirectory) onToggle(node); }}
       onKeyDown={handleKeyDown}
     >
       <div

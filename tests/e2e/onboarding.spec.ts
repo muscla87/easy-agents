@@ -37,7 +37,6 @@ test.describe('Onboarding performance (SC)', () => {
     const start = Date.now();
 
     // 1) Register the repository.
-    await page.getByRole('tab', { name: 'Repositories' }).click();
     await page.getByRole('button', { name: /add repository/i }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);

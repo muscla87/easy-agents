@@ -22,6 +22,9 @@ import type {
   CommentSendAllArgs, CommentSendAllResult,
   CommentDeleteArgs,
   PrFetchArgs, PrFetchResult,
+  SettingsGetArgs, SettingsGetResult,
+  SettingsSetArgs,
+  DialogPickFolderResult,
   SetupCheckResult,
   BranchNameGenerateArgs, BranchNameGenerateResult,
   FsListDirectoryArgs, FsListDirectoryResult,
@@ -168,6 +171,20 @@ const api = {
   fs: {
     listDirectory: (args: FsListDirectoryArgs): Promise<FsListDirectoryResult> =>
       invoke('fs:listDirectory', args),
+  },
+
+  // ── Settings ──────────────────────────────────────────────────────────────
+  settings: {
+    get: (args: SettingsGetArgs): Promise<SettingsGetResult> =>
+      invoke('settings:get', args),
+    set: (args: SettingsSetArgs): Promise<void> =>
+      invoke('settings:set', args),
+  },
+
+  // ── Dialog ────────────────────────────────────────────────────────────────
+  dialog: {
+    pickFolder: (): Promise<DialogPickFolderResult> =>
+      invoke('dialog:pickFolder'),
   },
 };
 

@@ -14,6 +14,11 @@ function AddRepositoryDialog({ open, onClose }: AddRepositoryDialogProps): React
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  async function handleBrowse(): Promise<void> {
+    const picked = await window.api.dialog.pickFolder();
+    if (picked !== null) setPathValue(picked);
+  }
+
   // Reset form whenever dialog opens
   useEffect(() => {
     if (open) {
@@ -109,9 +114,10 @@ function AddRepositoryDialog({ open, onClose }: AddRepositoryDialogProps): React
               variant="secondary"
               size="md"
               type="button"
-              disabled
-              title="Use keyboard to enter path"
-              aria-label="Browse for repository folder (not available)"
+              disabled={submitting}
+              onClick={() => { void handleBrowse(); }}
+              title="Browse for repository folder"
+              aria-label="Browse for repository folder"
             >
               Browse...
             </Button>

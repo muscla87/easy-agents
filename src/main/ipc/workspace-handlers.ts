@@ -5,6 +5,7 @@ import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as repoDao from '../storage/repository-dao.js';
 import * as pullRequestDao from '../storage/pull-request-dao.js';
+import * as settingsDao from '../storage/settings-dao.js';
 import { generateBranchName } from '../git/branch-name-generator.js';
 import type {
   IpcError,
@@ -47,8 +48,19 @@ export async function handleWorkspaceCreate(args: WorkspaceCreateArgs): Promise<
     encoding: 'utf8',
   }).trim();
 
-  // 4. Create worktree
-  const worktreePath = path.join(repo.absolutePath, '..', '.worktrees', args.branchName);
+  // 4. Create worktree. Honour the configured worktree root when set, laying
+  // worktrees out as <root>/<repoName>/<branch>; otherwise fall back to the
+  // historical default of a sibling `.worktrees` folder next to the repo.
+  let configuredRoot: string | null = null;
+  try {
+    configuredRoot = settingsDao.get('worktreeRoot');
+  } catch {
+    configuredRoot = null;
+  }
+  const worktreePath =
+    configuredRoot !== null && configuredRoot.trim() !== ''
+      ? path.join(configuredRoot, repo.name, args.branchName)
+      : path.join(repo.absolutePath, '..', '.worktrees', args.branchName);
   try {
     execFileSync('git', ['worktree', 'add', worktreePath, '-b', args.branchName], {
       cwd: repo.absolutePath,

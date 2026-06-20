@@ -21,6 +21,11 @@ vi.mock('../../../src/main/storage/repository-dao.js', () => ({
   insert: vi.fn(),
 }));
 
+vi.mock('../../../src/main/storage/settings-dao.js', () => ({
+  get: vi.fn(() => null),
+  set: vi.fn(),
+}));
+
 vi.mock('child_process', () => ({
   execFileSync: vi.fn(),
   execSync: vi.fn(),
@@ -28,11 +33,13 @@ vi.mock('child_process', () => ({
 
 import * as workspaceDao from '../../../src/main/storage/workspace-dao.js';
 import * as repoDao from '../../../src/main/storage/repository-dao.js';
+import * as settingsDao from '../../../src/main/storage/settings-dao.js';
 import { execFileSync } from 'child_process';
 import { handleWorkspaceCreate } from '../../../src/main/ipc/workspace-handlers.js';
 
 const mockWorkspaceDao = vi.mocked(workspaceDao);
 const mockRepoDao = vi.mocked(repoDao);
+const mockSettingsDao = vi.mocked(settingsDao);
 const mockExec = vi.mocked(execFileSync);
 
 // ---------------------------------------------------------------------------
@@ -60,6 +67,8 @@ const MOCK_WORKSPACE: Workspace = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Default: no configured worktree root → handler uses the legacy default path.
+  mockSettingsDao.get.mockReturnValue(null);
 });
 
 // ---------------------------------------------------------------------------
@@ -88,6 +97,37 @@ describe('handleWorkspaceCreate – success', () => {
 
     expect(result).toEqual(MOCK_WORKSPACE);
     expect(mockWorkspaceDao.insert).toHaveBeenCalledOnce();
+  });
+
+  it('uses the legacy sibling .worktrees path when no worktree root is configured', async () => {
+    mockRepoDao.list.mockReturnValue([MOCK_REPO]);
+    mockSettingsDao.get.mockReturnValue(null);
+    mockExec
+      .mockReturnValueOnce('' as unknown as Buffer)          // git branch --list
+      .mockReturnValueOnce('main\n' as unknown as Buffer)    // git rev-parse HEAD
+      .mockReturnValueOnce('' as unknown as Buffer);         // git worktree add
+    mockWorkspaceDao.insert.mockReturnValue(MOCK_WORKSPACE);
+
+    await handleWorkspaceCreate({ repositoryId: 'repo-1', branchName: 'cool-wizard' });
+
+    const insertedPath = mockWorkspaceDao.insert.mock.calls[0][0].worktreePath;
+    // path.join collapses the '..' segment, landing in /repos/.worktrees.
+    expect(insertedPath.replace(/\\/g, '/')).toContain('.worktrees/cool-wizard');
+  });
+
+  it('uses the configured worktree root as <root>/<repo>/<branch> when set', async () => {
+    mockRepoDao.list.mockReturnValue([MOCK_REPO]);
+    mockSettingsDao.get.mockReturnValue('/custom/worktrees');
+    mockExec
+      .mockReturnValueOnce('' as unknown as Buffer)          // git branch --list
+      .mockReturnValueOnce('main\n' as unknown as Buffer)    // git rev-parse HEAD
+      .mockReturnValueOnce('' as unknown as Buffer);         // git worktree add
+    mockWorkspaceDao.insert.mockReturnValue(MOCK_WORKSPACE);
+
+    await handleWorkspaceCreate({ repositoryId: 'repo-1', branchName: 'cool-wizard' });
+
+    const insertedPath = mockWorkspaceDao.insert.mock.calls[0][0].worktreePath;
+    expect(insertedPath.replace(/\\/g, '/')).toBe('/custom/worktrees/myproject/cool-wizard');
   });
 });
 

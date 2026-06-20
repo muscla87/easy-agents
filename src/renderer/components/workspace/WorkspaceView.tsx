@@ -19,16 +19,7 @@ export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactEle
       className="workspace-view"
       style={{ display: 'flex', flexDirection: 'row', height: '100%', overflow: 'hidden' }}
     >
-      {/* Left panel — file explorer */}
-      <aside
-        className="workspace-view__file-explorer"
-        style={{ width: '240px', flexShrink: 0, overflow: 'auto', borderRight: '1px solid var(--border-color, #333)' }}
-        aria-label="File explorer"
-      >
-        <FileExplorer workspace={workspace} />
-      </aside>
-
-      {/* Center panel — terminals */}
+      {/* Left panel — terminals */}
       <div
         className="workspace-view__center"
         style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
@@ -73,6 +64,15 @@ export function WorkspaceView({ workspace }: WorkspaceViewProps): React.ReactEle
           </div>
         )}
       </div>
+
+      {/* Middle panel — file explorer (between terminals and review) */}
+      <aside
+        className="workspace-view__file-explorer"
+        style={{ width: '240px', flexShrink: 0, overflow: 'auto', borderLeft: '1px solid var(--border-color, #333)' }}
+        aria-label="File explorer"
+      >
+        <FileExplorer workspace={workspace} />
+      </aside>
 
       {/* Right panel — review: diff (top) + sent-comment history (bottom) */}
       <div

@@ -32,10 +32,8 @@ test.describe('Repository Registration', () => {
   });
 
   test('happy path — register a valid git repo and it appears in the list', async ({ page }) => {
-    // Navigate to Repositories tab
-    await page.getByRole('tab', { name: 'Repositories' }).click();
-
-    // Click Add Repository button
+    // Repository management now lives in the Workspaces tab (default tab).
+    // Click the "+ Add repository" header action.
     await page.getByRole('button', { name: /add repository/i }).click();
 
     // Dialog should be visible
@@ -50,19 +48,17 @@ test.describe('Repository Registration', () => {
     // Dialog should close
     await expect(page.getByRole('dialog')).not.toBeVisible();
 
-    // The folder name should appear in the repository list. Scope to the repo
-    // list — the repo also appears (grouped) in the Workspaces tab tree.
+    // The repo now appears (grouped) in the Workspaces tab tree.
     const repoName = path.basename(gitRepoPath);
-    await expect(page.locator('.repo-list__item-name', { hasText: repoName })).toBeVisible();
+    await expect(page.locator('.workspace-tree__repo-name', { hasText: repoName })).toBeVisible();
 
     // Accessibility gate: the primary UI with a registered repo must have no
     // critical/serious WCAG 2.1 A/AA violations.
     await assertA11y(page);
   });
 
-  test('a11y — repository tab and add-repository dialog have no WCAG violations', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Repositories' }).click();
-    // Scan the base repositories view.
+  test('a11y — workspaces tab and add-repository dialog have no WCAG violations', async ({ page }) => {
+    // Scan the base workspaces view (default tab).
     await assertA11y(page);
 
     // Scan again with the modal dialog open (focus trap, labelling, form fields).
@@ -72,8 +68,6 @@ test.describe('Repository Registration', () => {
   });
 
   test('ALREADY_REGISTERED — duplicate path shows inline error', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Repositories' }).click();
-
     // Each test launches a fresh app with a throwaway DB, so register the path
     // once first to establish the duplicate.
     await page.getByRole('button', { name: /add repository/i }).click();
@@ -97,7 +91,6 @@ test.describe('Repository Registration', () => {
   });
 
   test('NOT_A_GIT_REPO — non-git path shows inline error', async ({ page }) => {
-    await page.getByRole('tab', { name: 'Repositories' }).click();
     await page.getByRole('button', { name: /add repository/i }).click();
 
     await page.getByRole('textbox', { name: /path/i }).fill(nonGitPath);

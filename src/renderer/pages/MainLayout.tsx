@@ -1,8 +1,8 @@
 import React, { useId } from 'react';
 import { useUIStore } from '../store/ui-store.js';
 import { useWorkspaceStore } from '../store/workspace-store.js';
-import RepositoryList from '../components/sidebar/RepositoryList.js';
 import { WorkspaceList } from '../components/sidebar/WorkspaceList.js';
+import { SettingsPage } from '../components/settings/SettingsPage.js';
 import { WorkspaceView } from '../components/workspace/WorkspaceView.js';
 import { SetupBanner } from '../components/common/SetupBanner.js';
 import { EmptyState } from '../components/common/EmptyState.js';
@@ -21,9 +21,9 @@ function MainLayout(): React.ReactElement {
   const baseId = useId();
   const sidebarNavId = `${baseId}-sidebar-nav`;
   const workspacesTabId = `${baseId}-tab-workspaces`;
-  const repositoriesTabId = `${baseId}-tab-repositories`;
+  const settingsTabId = `${baseId}-tab-settings`;
   const workspacesPanelId = `${baseId}-panel-workspaces`;
-  const repositoriesPanelId = `${baseId}-panel-repositories`;
+  const settingsPanelId = `${baseId}-panel-settings`;
 
   return (
     <div className="main-layout">
@@ -90,23 +90,21 @@ function MainLayout(): React.ReactElement {
             <button
               type="button"
               role="tab"
-              id={repositoriesTabId}
-              aria-selected={activeTab === 'repositories'}
-              aria-controls={repositoriesPanelId}
-              className={`main-layout__tab${activeTab === 'repositories' ? ' main-layout__tab--active' : ''}`}
-              onClick={() => { setActiveTab('repositories'); }}
-              title="Repositories"
+              id={settingsTabId}
+              aria-selected={activeTab === 'settings'}
+              aria-controls={settingsPanelId}
+              className={`main-layout__tab${activeTab === 'settings' ? ' main-layout__tab--active' : ''}`}
+              onClick={() => { setActiveTab('settings'); }}
+              title="Settings"
             >
               {sidebarCollapsed ? (
-                /* Repo/branch icon for collapsed state */
+                /* Gear icon for collapsed state */
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                  <circle cx="4" cy="3.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
-                  <circle cx="4" cy="12.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
-                  <circle cx="12" cy="5.5" r="1.5" stroke="currentColor" strokeWidth="1.2" />
-                  <path d="M4 5v5.5M4 5c0 2.5 8 2.5 8 0" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                  <circle cx="8" cy="8" r="2" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                 </svg>
               ) : (
-                'Repositories'
+                'Settings'
               )}
             </button>
           </div>
@@ -124,14 +122,14 @@ function MainLayout(): React.ReactElement {
           </div>
 
           <div
-            id={repositoriesPanelId}
+            id={settingsPanelId}
             role="tabpanel"
-            aria-labelledby={repositoriesTabId}
+            aria-labelledby={settingsTabId}
             className="main-layout__tabpanel"
-            hidden={activeTab !== 'repositories'}
-            aria-label="Repositories list"
+            hidden={activeTab !== 'settings'}
+            aria-label="Settings"
           >
-            <RepositoryList />
+            <SettingsPage />
           </div>
         </div>
       </nav>

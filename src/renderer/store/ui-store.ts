@@ -4,7 +4,7 @@ import type { SetupStatus } from '@shared/types';
 interface UIState {
   sidebarCollapsed: boolean;
   setupStatus: SetupStatus | null;
-  activeTab: 'workspaces' | 'repositories';
+  activeTab: 'workspaces' | 'settings';
 }
 
 interface UIActions {

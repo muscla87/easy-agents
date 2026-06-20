@@ -32,7 +32,6 @@ test('add an inline comment, send to Claude, and see it in history (SC-003)', as
   const branchName = `review-${Date.now()}`;
 
   // Register repo + create workspace.
-  await page.getByRole('tab', { name: 'Repositories' }).click();
   await page.getByRole('button', { name: /add repository/i }).click();
   await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
   await page.getByRole('button', { name: /register repository/i }).click();

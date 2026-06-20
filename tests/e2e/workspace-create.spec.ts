@@ -30,7 +30,6 @@ test.afterEach(() => {
 });
 
 async function registerRepo(page: Page, repoPath: string): Promise<void> {
-  await page.getByRole('tab', { name: 'Repositories' }).click();
   await page.getByRole('button', { name: 'Add repository', exact: true }).click();
   await page.getByRole('textbox', { name: /path/i }).fill(repoPath);
   await page.getByRole('button', { name: 'Register Repository', exact: true }).click();
