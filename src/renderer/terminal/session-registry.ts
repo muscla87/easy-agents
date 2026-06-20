@@ -38,6 +38,52 @@ function key(workspaceId: string, type: SessionType): string {
   return `${workspaceId}:${type}`;
 }
 
+/**
+ * Terminal font resolution.
+ *
+ * Nerd Font glyphs (powerline separators, dev icons) live in the Unicode
+ * Private Use Area and only render when a font that contains them is in the
+ * family chain. Rather than hardcode a single font, we build a generalized
+ * chain that works for whatever the user has installed:
+ *
+ *   [user override] → common patched Nerd Fonts → Symbols Nerd Font → base monospace
+ *
+ * "Symbols Nerd Font Mono" is the symbols-only Nerd Font and acts as a
+ * universal fallback: when installed (the recommended companion to any Nerd
+ * Font setup) the icon glyphs resolve even if the primary monospace font is
+ * not itself Nerd-patched. To pin an exact family, set
+ * localStorage['easyAgents.terminalFontFamily'] to a CSS font-family string;
+ * it is prepended to the chain.
+ */
+const NERD_FONT_CHAIN = [
+  'JetBrainsMono Nerd Font',
+  'FiraCode Nerd Font',
+  'Hack Nerd Font',
+  'MesloLGS NF',
+  'CaskaydiaCove Nerd Font',
+  'Symbols Nerd Font Mono',
+  'Symbols Nerd Font',
+  'Menlo',
+  'Monaco',
+  'Courier New',
+  'monospace',
+];
+
+function resolveTerminalFontFamily(): string {
+  let override: string | null = null;
+  try {
+    override = window.localStorage.getItem('easyAgents.terminalFontFamily');
+  } catch {
+    // localStorage may be unavailable (e.g. restricted context); ignore.
+  }
+  // Quote multi-word family names; leave single words and the generic
+  // `monospace` keyword unquoted.
+  const chain = NERD_FONT_CHAIN.map((f) =>
+    f !== 'monospace' && /\s/.test(f) ? `"${f}"` : f,
+  );
+  return [override?.trim(), ...chain].filter(Boolean).join(', ');
+}
+
 function createTerm(): { term: Terminal; fitAddon: FitAddon; holder: HTMLDivElement } {
   const holder = document.createElement('div');
   holder.style.width = '100%';
@@ -46,7 +92,7 @@ function createTerm(): { term: Terminal; fitAddon: FitAddon; holder: HTMLDivElem
   const term = new Terminal({
     cursorBlink: true,
     fontSize: 13,
-    fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+    fontFamily: resolveTerminalFontFamily(),
     theme: {
       background: '#16161f',
       foreground: '#cdd6f4',
