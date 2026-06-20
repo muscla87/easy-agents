@@ -52,7 +52,8 @@ async function createWorkspace(page: Page, branchName: string): Promise<void> {
 test('status change is reflected in the badge', async ({ page }) => {
   await createWorkspace(page, `life-status-${Date.now()}`);
 
-  await expect(page.locator('.status-badge')).toHaveText('Started');
+  // The status is shown as a color-coded icon; the full label lives in `title`.
+  await expect(page.locator('.status-badge')).toHaveAttribute('title', 'Started');
 
   // Accessibility gate: workspaces tree with the status badge and status
   // picker (combobox) rendered.
@@ -60,7 +61,7 @@ test('status change is reflected in the badge', async ({ page }) => {
 
   await page.getByRole('combobox', { name: /change status/i }).selectOption('WaitingForReview');
 
-  await expect(page.locator('.status-badge')).toHaveText('Waiting for Review');
+  await expect(page.locator('.status-badge')).toHaveAttribute('title', 'Waiting for Review');
 });
 
 test('PR area shows a "set up gh CLI" hint when no PR data is available', async ({ page }) => {

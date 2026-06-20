@@ -58,9 +58,8 @@ test.describe('Workspace Creation', () => {
     await page.getByRole('button', { name: /create/i }).click();
 
     await expect(page.getByRole('dialog')).not.toBeVisible({ timeout: 5000 });
-    // Target the status badge specifically (the status picker added in US5 also
-    // renders a "Started" <option>, so scope to the badge element).
-    await expect(page.locator('.status-badge')).toHaveText('Started');
+    // The status is a color-coded icon; its full label is exposed via `title`.
+    await expect(page.locator('.status-badge')).toHaveAttribute('title', 'Started');
 
     // Accessibility gate: the workspaces tree with a created workspace.
     await assertA11y(page);

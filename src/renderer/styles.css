@@ -607,49 +607,29 @@ select {
    ════════════════════════════════════════════════════════════════════════ */
 
 .status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-}
-
-.status-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
+  display: inline-block;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
+  flex-shrink: 0;
   background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 18%, transparent);
 }
 
 .status-badge--started {
   color: var(--color-text-secondary);
-  background: rgba(166, 173, 200, 0.12);
-  border-color: rgba(166, 173, 200, 0.22);
 }
 
 .status-badge--in-progress {
   color: var(--color-accent);
-  background: var(--color-accent-subtle);
-  border-color: rgba(137, 180, 250, 0.3);
 }
 
 .status-badge--waiting {
   color: var(--color-warning);
-  background: rgba(249, 226, 175, 0.12);
-  border-color: rgba(249, 226, 175, 0.28);
 }
 
 .status-badge--merged {
   color: var(--color-success);
-  background: rgba(166, 227, 161, 0.12);
-  border-color: rgba(166, 227, 161, 0.28);
 }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -752,8 +732,17 @@ select {
   background: var(--color-accent);
 }
 
+.workspace-list__item-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .workspace-list__item-branch {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
+  font-weight: 600;
   color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -775,22 +764,62 @@ select {
   color: var(--color-text-muted);
 }
 
+/* Status control: the color-coded dot is the visible affordance; a native
+   <select> sits on top (transparent) so clicking the dot opens the status
+   dropdown and the control keeps its combobox role + keyboard behaviour. */
+.workspace-list__status {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.workspace-list__status:focus-within {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 .workspace-list__status-select {
-  font-size: 11px !important;
-  padding: 3px 22px 3px 8px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .workspace-list__delete-btn {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   color: var(--color-text-muted);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  padding: 3px 8px;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+  opacity: 0;
+  transition: opacity 120ms ease, background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+/* Reveal the delete icon only when the row is hovered or keyboard-focused. */
+.workspace-list__item:hover .workspace-list__delete-btn,
+.workspace-list__item:focus-within .workspace-list__delete-btn,
+.workspace-list__delete-btn:focus-visible {
+  opacity: 1;
 }
 
 .workspace-list__delete-btn:hover {

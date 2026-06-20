@@ -93,9 +93,42 @@ export function WorkspaceList(): React.ReactElement {
         aria-current={activeWorkspaceId === ws.id ? 'true' : undefined}
         aria-label={`${ws.branchName} — ${ws.repositoryName}`}
       >
-        <div className="workspace-list__item-row" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span className="workspace-list__item-branch" style={{ fontWeight: 600 }}>{ws.branchName}</span>
-          <StatusBadge status={ws.status} />
+        <div className="workspace-list__item-row">
+          <span className="workspace-list__item-branch">{ws.branchName}</span>
+          <span className="workspace-list__status">
+            <StatusBadge status={ws.status} />
+            <select
+              className="workspace-list__status-select"
+              value={ws.status}
+              aria-label={`Change status for ${ws.branchName}`}
+              onClick={(e) => { e.stopPropagation(); }}
+              onChange={(e) => {
+                e.stopPropagation();
+                void setWorkspaceStatus(ws.id, e.target.value as WorkspaceStatus);
+              }}
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </span>
+          <button
+            type="button"
+            className="workspace-list__delete-btn"
+            aria-label={`Delete workspace ${ws.branchName}`}
+            title="Delete workspace"
+            onClick={(e) => { e.stopPropagation(); setDeleteTarget(ws); }}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path
+                d="M2.5 3.5h9M5.5 3.5V2.5h3v1M3.5 3.5l.5 8h6l.5-8M6 5.5v4M8 5.5v4"
+                stroke="currentColor"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
         </div>
 
         {ws.pullRequest !== null && (
@@ -117,33 +150,6 @@ export function WorkspaceList(): React.ReactElement {
             )}
           </div>
         )}
-
-        <div className="workspace-list__item-actions" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-          <label className="workspace-list__status-label" style={{ fontSize: 12 }}>
-            <select
-              className="workspace-list__status-select"
-              value={ws.status}
-              aria-label={`Change status for ${ws.branchName}`}
-              onClick={(e) => { e.stopPropagation(); }}
-              onChange={(e) => {
-                e.stopPropagation();
-                void setWorkspaceStatus(ws.id, e.target.value as WorkspaceStatus);
-              }}
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="workspace-list__delete-btn"
-            aria-label={`Delete workspace ${ws.branchName}`}
-            onClick={(e) => { e.stopPropagation(); setDeleteTarget(ws); }}
-          >
-            Delete
-          </button>
-        </div>
       </li>
     );
   }
