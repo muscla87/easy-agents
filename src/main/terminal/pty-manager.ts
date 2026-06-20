@@ -4,7 +4,34 @@ import fs from 'fs';
 import { execFileSync } from 'child_process';
 import { v4 as uuidv4 } from 'uuid';
 import * as sessionLogDao from '../storage/session-log-dao.js';
+import * as settingsDao from '../storage/settings-dao.js';
+import { SETTINGS_KEYS } from '../../shared/settings-keys.js';
 import type { SessionType } from '../../shared/types/entities.js';
+
+// Split a stored shell-args string into argv. Whitespace-separated; good enough
+// for the common case (e.g. "-NoLogo -NoProfile"). Empty/unset → no args.
+function parseShellArgs(raw: string | null): string[] {
+  if (!raw) return [];
+  return raw.trim().split(/\s+/).filter((a) => a.length > 0);
+}
+
+// Read the user's configured plain-terminal shell, if any. Returns null when
+// unset so callers fall back to the platform default. Reading settings must
+// never crash terminal spawning, so any failure degrades to the default.
+function resolveConfiguredShell(): { file: string; args: string[] } | null {
+  try {
+    const shell = settingsDao.get(SETTINGS_KEYS.terminalShell);
+    if (shell && shell.trim().length > 0) {
+      return {
+        file: shell.trim(),
+        args: parseShellArgs(settingsDao.get(SETTINGS_KEYS.terminalShellArgs)),
+      };
+    }
+  } catch {
+    // Settings unavailable (e.g. DB not initialised yet) — use the default.
+  }
+  return null;
+}
 
 // Resolve a command to its absolute path via the OS path lookup. Returns null
 // if not found. Claude Code ships as different launchers depending on how it
@@ -23,10 +50,13 @@ function resolveExecutable(name: string): string | null {
 }
 
 // Determine the file + args to spawn for a given session type.
-function resolveCommand(type: 'claude' | 'plain'): { file: string; args: string[] } {
+export function resolveCommand(type: 'claude' | 'plain'): { file: string; args: string[] } {
   const isWindows = process.platform === 'win32';
 
   if (type === 'plain') {
+    // Honour the user's configured shell when set; otherwise the platform default.
+    const configured = resolveConfiguredShell();
+    if (configured) return configured;
     const file = isWindows ? 'powershell.exe' : (process.env.SHELL ?? '/bin/bash');
     return { file, args: [] };
   }

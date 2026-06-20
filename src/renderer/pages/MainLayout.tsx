@@ -6,6 +6,7 @@ import { SettingsPage } from '../components/settings/SettingsPage.js';
 import { WorkspaceView } from '../components/workspace/WorkspaceView.js';
 import { SetupBanner } from '../components/common/SetupBanner.js';
 import { EmptyState } from '../components/common/EmptyState.js';
+import { ghWarning } from '../lib/setup.js';
 
 function MainLayout(): React.ReactElement {
   const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
@@ -140,7 +141,7 @@ function MainLayout(): React.ReactElement {
         aria-label="Workspace content"
         style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
       >
-        {setupStatus !== null && !setupStatus.claudeCode.installed && (
+        {setupStatus !== null && ghWarning(setupStatus) !== null && (
           <SetupBanner setupStatus={setupStatus} />
         )}
         {activeWorkspace !== null ? (

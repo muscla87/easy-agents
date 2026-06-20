@@ -63,25 +63,66 @@ const NERD_FONT_CHAIN = [
   'CaskaydiaCove Nerd Font',
   'Symbols Nerd Font Mono',
   'Symbols Nerd Font',
+  // Windows-native monospace fonts — these come before the macOS-only Menlo/
+  // Monaco so a default Windows install lands on Cascadia/Consolas instead of
+  // falling all the way through to Courier New.
+  'Cascadia Mono',
+  'Cascadia Code',
+  'Consolas',
   'Menlo',
   'Monaco',
   'Courier New',
   'monospace',
 ];
 
+export const DEFAULT_TERMINAL_FONT_SIZE = 13;
+
+// Live terminal preferences. The renderer settings-store pushes user prefs here
+// at boot and whenever they change (see setTerminalPrefs). xterm needs the font
+// synchronously at creation, so we keep a module-level cache rather than reading
+// async settings inside createTerm.
+interface TerminalPrefs {
+  fontFamily: string; // user override, '' = none
+  fontSize: number;
+}
+const terminalPrefs: TerminalPrefs = {
+  fontFamily: '',
+  fontSize: DEFAULT_TERMINAL_FONT_SIZE,
+};
+
 function resolveTerminalFontFamily(): string {
-  let override: string | null = null;
-  try {
-    override = window.localStorage.getItem('easyAgents.terminalFontFamily');
-  } catch {
-    // localStorage may be unavailable (e.g. restricted context); ignore.
-  }
+  const override = terminalPrefs.fontFamily.trim();
   // Quote multi-word family names; leave single words and the generic
   // `monospace` keyword unquoted.
   const chain = NERD_FONT_CHAIN.map((f) =>
     f !== 'monospace' && /\s/.test(f) ? `"${f}"` : f,
   );
-  return [override?.trim(), ...chain].filter(Boolean).join(', ');
+  return [override, ...chain].filter(Boolean).join(', ');
+}
+
+/**
+ * Update the terminal font preferences and apply them live to every existing
+ * session, so changing the font in Settings reflects immediately without
+ * needing to restart the terminal. A `null`/empty fontFamily clears the
+ * override (falls back to the default chain); a non-finite size is ignored.
+ */
+export function setTerminalPrefs(prefs: { fontFamily?: string | null; fontSize?: number | null }): void {
+  if (prefs.fontFamily !== undefined && prefs.fontFamily !== null) {
+    terminalPrefs.fontFamily = prefs.fontFamily;
+  }
+  if (prefs.fontSize !== undefined && prefs.fontSize !== null && Number.isFinite(prefs.fontSize) && prefs.fontSize > 0) {
+    terminalPrefs.fontSize = prefs.fontSize;
+  }
+  const family = resolveTerminalFontFamily();
+  for (const session of sessions.values()) {
+    session.term.options.fontFamily = family;
+    session.term.options.fontSize = terminalPrefs.fontSize;
+    try {
+      session.fitAddon.fit();
+    } catch {
+      // terminal may be detached; refit happens on next mount
+    }
+  }
 }
 
 function createTerm(): { term: Terminal; fitAddon: FitAddon; holder: HTMLDivElement } {
@@ -91,7 +132,7 @@ function createTerm(): { term: Terminal; fitAddon: FitAddon; holder: HTMLDivElem
 
   const term = new Terminal({
     cursorBlink: true,
-    fontSize: 13,
+    fontSize: terminalPrefs.fontSize,
     fontFamily: resolveTerminalFontFamily(),
     theme: {
       background: '#16161f',
