@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import type { BrowserWindow } from 'electron';
 import { registerSetupHandlers } from './setup-handlers.js';
 import { registerRepoHandlers } from './repo-handlers.js';
 import { registerWorkspaceHandlers } from './workspace-handlers.js';

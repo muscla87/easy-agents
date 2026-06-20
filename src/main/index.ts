@@ -59,7 +59,7 @@ function createWindow(): void {
 
 app.setName('Easy Agents');
 
-app.whenReady().then(async () => {
+void app.whenReady().then(async () => {
   // Initialize the SQLite database before any IPC handler can query it
   const { initDatabase } = await import('./storage/database.js');
   initDatabase();

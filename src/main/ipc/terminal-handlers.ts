@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import type { BrowserWindow } from 'electron';
 import fs from 'fs';
 import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';

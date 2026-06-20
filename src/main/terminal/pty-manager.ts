@@ -107,7 +107,7 @@ export function spawnSession(
     cols: 80,
     rows: 24,
     cwd: worktreePath,
-    env: process.env as Record<string, string>,
+    env: process.env,
   });
 
   const session: PtySession = { terminalId, workspaceId, type, pty, logFilePath, logStream };

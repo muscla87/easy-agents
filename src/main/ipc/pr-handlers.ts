@@ -1,4 +1,5 @@
-import { BrowserWindow, app } from 'electron';
+import type { BrowserWindow} from 'electron';
+import { app } from 'electron';
 import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as prDao from '../storage/pull-request-dao.js';

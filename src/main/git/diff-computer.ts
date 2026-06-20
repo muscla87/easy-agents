@@ -41,7 +41,7 @@ export function parseUnifiedDiff(raw: string): DiffResult {
     if (line.startsWith('diff --git ')) {
       flushFile();
       const m = /^diff --git a\/(.+) b\/(.+)$/.exec(line);
-      const path = m !== null ? m[2]! : line.slice('diff --git '.length);
+      const path = m !== null ? m[2] : line.slice('diff --git '.length);
       current = { path, status: 'modified', additions: 0, deletions: 0, hunks: [] };
       continue;
     }
@@ -69,9 +69,9 @@ export function parseUnifiedDiff(raw: string): DiffResult {
       flushHunk();
       const m = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
       currentHunk = {
-        oldStart: m !== null ? parseInt(m[1]!, 10) : 0,
+        oldStart: m !== null ? parseInt(m[1], 10) : 0,
         oldLines: m !== null && m[2] !== undefined ? parseInt(m[2], 10) : 1,
-        newStart: m !== null ? parseInt(m[3]!, 10) : 0,
+        newStart: m !== null ? parseInt(m[3], 10) : 0,
         newLines: m !== null && m[4] !== undefined ? parseInt(m[4], 10) : 1,
         content: `${line}\n`,
       };

@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron';
+import type { BrowserWindow } from 'electron';
 import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as diffComputer from '../git/diff-computer.js';

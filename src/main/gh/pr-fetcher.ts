@@ -60,7 +60,7 @@ export function fetchPullRequest(cwd: string, branchName: string): FetchedPullRe
     return null;
   }
 
-  const pr = parsed[0]!;
+  const pr = parsed[0];
   return {
     prNumber: pr.number,
     title: pr.title,

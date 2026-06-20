@@ -27,7 +27,7 @@ export function isGitSafeName(name: string): boolean {
   if (name.startsWith('-') || name.startsWith('.')) return false;
   if (name.includes('..')) return false;
   if (name.includes(' ')) return false;
-  if (!/^[a-z0-9][a-z0-9\-]*$/.test(name)) return false;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) return false;
   return true;
 }
 

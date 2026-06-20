@@ -9,11 +9,11 @@ let db: Database.Database | null = null;
 // Bundle the migration SQL files directly into the build as strings. Reading
 // them from disk at runtime (fs.readdirSync) fails once the app is packaged
 // into an asar archive, where the .sql files are not copied next to the JS.
-const migrationSources = import.meta.glob('./migrations/*.sql', {
+const migrationSources = import.meta.glob<string>('./migrations/*.sql', {
   query: '?raw',
   import: 'default',
   eager: true,
-}) as Record<string, string>;
+});
 
 export function getDatabase(): Database.Database {
   if (!db) {
