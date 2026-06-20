@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, ErrorBanner, EmptyState } from '../common/index.js';
+import { ErrorBanner, EmptyState } from '../common/index.js';
 import { useWorkspaceStore } from '../../store/workspace-store.js';
 import { useRepositoryStore } from '../../store/repository-store.js';
 import { StatusBadge } from './StatusBadge.js';
@@ -30,11 +30,12 @@ export function WorkspaceList(): React.ReactElement {
 
   const repositories = useRepositoryStore((s) => s.repositories);
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  // The repo whose "add workspace" button was clicked (drives the dialog).
+  const [newWsRepoId, setNewWsRepoId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WorkspaceWithPR | null>(null);
   const [ghUnavailable, setGhUnavailable] = useState(false);
-
-  const activeRepositoryId = repositories[0]?.id ?? '';
+  // Repos are expanded by default; this tracks the ones the user collapsed.
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     void fetchWorkspaces();
@@ -64,30 +65,99 @@ export function WorkspaceList(): React.ReactElement {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workspaces.map((w) => w.id).join(','), updateWorkspacePR]);
 
-  function handleCreated(workspace: WorkspaceWithPR): void {
-    void fetchWorkspaces();
-    void workspace;
+  function toggleRepo(repoId: string): void {
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(repoId)) next.delete(repoId);
+      else next.add(repoId);
+      return next;
+    });
+  }
+
+  function workspacesForRepo(repoId: string): WorkspaceWithPR[] {
+    return workspaces.filter((w) => w.repositoryId === repoId);
+  }
+
+  function renderWorkspace(ws: WorkspaceWithPR): React.ReactElement {
+    const stale =
+      ws.pullRequest !== null &&
+      Date.now() - new Date(ws.pullRequest.lastFetchedAt).getTime() > PR_STALE_MS;
+    return (
+      <li
+        key={ws.id}
+        role="listitem"
+        className={`workspace-list__item${activeWorkspaceId === ws.id ? ' workspace-list__item--active' : ''}`}
+        onClick={() => { setActiveWorkspace(ws.id); }}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWorkspace(ws.id); } }}
+        tabIndex={0}
+        aria-selected={activeWorkspaceId === ws.id}
+        aria-label={`${ws.branchName} — ${ws.repositoryName}`}
+      >
+        <div className="workspace-list__item-row" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span className="workspace-list__item-branch" style={{ fontWeight: 600 }}>{ws.branchName}</span>
+          <StatusBadge status={ws.status} />
+        </div>
+
+        {ws.pullRequest !== null && (
+          <div className="workspace-list__item-pr" style={{ fontSize: 12 }}>
+            <a
+              href={ws.pullRequest.url}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => { e.stopPropagation(); }}
+              title={ws.pullRequest.url}
+            >
+              #{ws.pullRequest.prNumber} {ws.pullRequest.title}
+            </a>{' '}
+            <span className="workspace-list__item-pr-state">({ws.pullRequest.state})</span>
+            {stale && (
+              <span className="workspace-list__item-pr-stale" title="PR data may be out of date" aria-label="PR data may be stale" style={{ color: 'var(--color-warning)' }}>
+                {' '}⚠ stale
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="workspace-list__item-actions" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
+          <label className="workspace-list__status-label" style={{ fontSize: 12 }}>
+            <select
+              className="workspace-list__status-select"
+              value={ws.status}
+              aria-label={`Change status for ${ws.branchName}`}
+              onClick={(e) => { e.stopPropagation(); }}
+              onChange={(e) => {
+                e.stopPropagation();
+                void setWorkspaceStatus(ws.id, e.target.value as WorkspaceStatus);
+              }}
+            >
+              {STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="workspace-list__delete-btn"
+            aria-label={`Delete workspace ${ws.branchName}`}
+            onClick={(e) => { e.stopPropagation(); setDeleteTarget(ws); }}
+          >
+            Delete
+          </button>
+        </div>
+      </li>
+    );
   }
 
   return (
-    <div className="workspace-list">
+    <div className="workspace-list workspace-tree">
       <div className="workspace-list__header">
         <span className="workspace-list__title">Workspaces</span>
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() => { setDialogOpen(true); }}
-          aria-label="New workspace"
-          disabled={activeRepositoryId === ''}
-        >
-          + New Workspace
-        </Button>
       </div>
 
       {error !== null && <ErrorBanner message={error} onDismiss={clearError} />}
 
       {ghUnavailable && (
-        <div className="workspace-list__gh-hint" role="note" style={{ padding: '4px 8px', fontSize: 12, color: 'var(--text-secondary, #8b949e)' }}>
+        <div className="workspace-list__gh-hint" role="note">
           Set up gh CLI to see pull request status.
         </div>
       )}
@@ -98,93 +168,70 @@ export function WorkspaceList(): React.ReactElement {
         </div>
       )}
 
-      {!loading && workspaces.length === 0 && (
+      {!loading && repositories.length === 0 && (
         <EmptyState
-          title="No workspaces yet"
-          description="Select a repository and click 'New Workspace' to get started."
+          title="No repositories yet"
+          description="Add a repository in the Repositories tab to start creating workspaces."
         />
       )}
 
-      {!loading && workspaces.length > 0 && (
-        <ul role="list" className="workspace-list__items">
-          {workspaces.map((ws) => {
-            const stale =
-              ws.pullRequest !== null &&
-              Date.now() - new Date(ws.pullRequest.lastFetchedAt).getTime() > PR_STALE_MS;
+      {!loading && repositories.length > 0 && (
+        <div className="workspace-tree__repos" role="tree" aria-label="Repositories and workspaces">
+          {repositories.map((repo) => {
+            const repoWorkspaces = workspacesForRepo(repo.id);
+            const isExpanded = !collapsed.has(repo.id);
             return (
-              <li
-                key={ws.id}
-                role="listitem"
-                className={`workspace-list__item${activeWorkspaceId === ws.id ? ' workspace-list__item--active' : ''}`}
-                onClick={() => { setActiveWorkspace(ws.id); }}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setActiveWorkspace(ws.id); } }}
-                tabIndex={0}
-                aria-selected={activeWorkspaceId === ws.id}
-                aria-label={`${ws.branchName} — ${ws.repositoryName}`}
-              >
-                <div className="workspace-list__item-row" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span className="workspace-list__item-branch" style={{ fontWeight: 600 }}>{ws.branchName}</span>
-                  <StatusBadge status={ws.status} />
-                </div>
-                <span className="workspace-list__item-repo" style={{ fontSize: 12, color: 'var(--text-secondary, #8b949e)' }}>{ws.repositoryName}</span>
-
-                {ws.pullRequest !== null && (
-                  <div className="workspace-list__item-pr" style={{ fontSize: 12 }}>
-                    <a
-                      href={ws.pullRequest.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => { e.stopPropagation(); }}
-                      title={ws.pullRequest.url}
-                    >
-                      #{ws.pullRequest.prNumber} {ws.pullRequest.title}
-                    </a>{' '}
-                    <span className="workspace-list__item-pr-state">({ws.pullRequest.state})</span>
-                    {stale && (
-                      <span className="workspace-list__item-pr-stale" title="PR data may be out of date" aria-label="PR data may be stale" style={{ color: '#d29922' }}>
-                        {' '}⚠ stale
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <div className="workspace-list__item-actions" style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                  <label className="workspace-list__status-label" style={{ fontSize: 12 }}>
-                    <select
-                      className="workspace-list__status-select"
-                      value={ws.status}
-                      aria-label={`Change status for ${ws.branchName}`}
-                      onClick={(e) => { e.stopPropagation(); }}
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        void setWorkspaceStatus(ws.id, e.target.value as WorkspaceStatus);
-                      }}
-                    >
-                      {STATUS_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  </label>
+              <div key={repo.id} className="workspace-tree__repo" role="treeitem" aria-expanded={isExpanded}>
+                <div className="workspace-tree__repo-row">
                   <button
                     type="button"
-                    className="workspace-list__delete-btn"
-                    aria-label={`Delete workspace ${ws.branchName}`}
-                    onClick={(e) => { e.stopPropagation(); setDeleteTarget(ws); }}
+                    className="workspace-tree__repo-toggle"
+                    onClick={() => { toggleRepo(repo.id); }}
+                    aria-expanded={isExpanded}
+                    aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${repo.name}`}
                   >
-                    Delete
+                    <svg
+                      className={`workspace-tree__chevron${isExpanded ? ' workspace-tree__chevron--open' : ''}`}
+                      width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+                    >
+                      <path d="M4.5 3l3 3-3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <span className="workspace-tree__repo-name" title={repo.absolutePath}>{repo.name}</span>
+                    <span className="workspace-tree__repo-count" aria-hidden="true">{repoWorkspaces.length}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="workspace-tree__add-btn"
+                    aria-label={`New workspace in ${repo.name}`}
+                    title={`New workspace in ${repo.name}`}
+                    onClick={() => { setNewWsRepoId(repo.id); }}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                      <path d="M7 2.5v9M2.5 7h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
                   </button>
                 </div>
-              </li>
+
+                {isExpanded && (
+                  repoWorkspaces.length > 0 ? (
+                    <ul role="group" className="workspace-list__items workspace-tree__workspaces">
+                      {repoWorkspaces.map((ws) => renderWorkspace(ws))}
+                    </ul>
+                  ) : (
+                    <div className="workspace-tree__empty">No workspaces yet</div>
+                  )
+                )}
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
 
       <NewWorkspaceDialog
-        open={dialogOpen}
-        repositoryId={activeRepositoryId}
-        onClose={() => { setDialogOpen(false); }}
-        onCreated={handleCreated}
+        open={newWsRepoId !== null}
+        repositoryId={newWsRepoId ?? ''}
+        onClose={() => { setNewWsRepoId(null); }}
+        onCreated={() => { void fetchWorkspaces(); }}
       />
 
       <DeleteWorkspaceDialog

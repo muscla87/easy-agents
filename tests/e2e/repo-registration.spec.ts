@@ -44,24 +44,31 @@ test.describe('Repository Registration', () => {
     await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
 
     // Submit
-    await page.getByRole('button', { name: /register|add|confirm/i }).click();
+    await page.getByRole('button', { name: 'Register Repository', exact: true }).click();
 
     // Dialog should close
     await expect(page.getByRole('dialog')).not.toBeVisible();
 
-    // The folder name should appear in the repository list
+    // The folder name should appear in the repository list. Scope to the repo
+    // list — the repo also appears (grouped) in the Workspaces tab tree.
     const repoName = path.basename(gitRepoPath);
-    await expect(page.getByText(repoName)).toBeVisible();
+    await expect(page.locator('.repo-list__item-name', { hasText: repoName })).toBeVisible();
   });
 
   test('ALREADY_REGISTERED — duplicate path shows inline error', async ({ page }) => {
     await page.getByRole('tab', { name: 'Repositories' }).click();
 
-    // First registration (may already be done from previous test — handle both cases)
-    // Try to register the same path again
+    // Each test launches a fresh app with a throwaway DB, so register the path
+    // once first to establish the duplicate.
     await page.getByRole('button', { name: /add repository/i }).click();
     await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
-    await page.getByRole('button', { name: /register|add|confirm/i }).click();
+    await page.getByRole('button', { name: 'Register Repository', exact: true }).click();
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+
+    // Try to register the same path again.
+    await page.getByRole('button', { name: /add repository/i }).click();
+    await page.getByRole('textbox', { name: /path/i }).fill(gitRepoPath);
+    await page.getByRole('button', { name: 'Register Repository', exact: true }).click();
 
     // Should show an error about already registered
     await expect(page.getByRole('alert')).toContainText(/already/i);
@@ -78,7 +85,7 @@ test.describe('Repository Registration', () => {
     await page.getByRole('button', { name: /add repository/i }).click();
 
     await page.getByRole('textbox', { name: /path/i }).fill(nonGitPath);
-    await page.getByRole('button', { name: /register|add|confirm/i }).click();
+    await page.getByRole('button', { name: 'Register Repository', exact: true }).click();
 
     // Should show error about git repository
     await expect(page.getByRole('alert')).toContainText(/git/i);

@@ -45,7 +45,7 @@ function TreeItem({
         aria-label={node.name}
       >
         <span className="file-explorer__item-icon" aria-hidden="true">
-          {isDirectory ? '[dir]' : '[file]'}
+          {isDirectory ? (isExpanded ? '📂' : '📁') : '📄'}
         </span>
         <span className="file-explorer__item-name">{node.name}</span>
         {isDirectory && node.childCount !== undefined && node.childCount > 0 && (

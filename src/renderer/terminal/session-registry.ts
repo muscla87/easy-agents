@@ -48,8 +48,10 @@ function createTerm(): { term: Terminal; fitAddon: FitAddon; holder: HTMLDivElem
     fontSize: 13,
     fontFamily: 'Menlo, Monaco, "Courier New", monospace',
     theme: {
-      background: '#1e1e1e',
-      foreground: '#d4d4d4',
+      background: '#16161f',
+      foreground: '#cdd6f4',
+      cursor: '#89b4fa',
+      selectionBackground: 'rgba(137, 180, 250, 0.3)',
     },
   });
   const fitAddon = new FitAddon();
