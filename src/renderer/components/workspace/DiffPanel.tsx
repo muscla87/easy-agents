@@ -31,31 +31,46 @@ interface DiffPanelProps {
 interface DiffRow {
   kind: 'header' | 'context' | 'add' | 'del';
   text: string;
+  /** Line number in the new file (null for deleted/header rows). */
   newLineNo: number | null;
+  /** Line number in the old file (null for added/header rows). */
+  oldLineNo: number | null;
 }
 
 function hunkToRows(hunk: DiffHunk): DiffRow[] {
   const rows: DiffRow[] = [];
   let newNo = hunk.newStart;
+  let oldNo = hunk.oldStart;
   for (const raw of hunk.content.split('\n')) {
     if (raw === '') continue;
     if (raw.startsWith('@@')) {
-      rows.push({ kind: 'header', text: raw, newLineNo: null });
+      rows.push({ kind: 'header', text: raw, newLineNo: null, oldLineNo: null });
       continue;
     }
     const prefix = raw[0];
     const text = raw.slice(1);
     if (prefix === '+') {
-      rows.push({ kind: 'add', text, newLineNo: newNo });
+      rows.push({ kind: 'add', text, newLineNo: newNo, oldLineNo: null });
       newNo += 1;
     } else if (prefix === '-') {
-      rows.push({ kind: 'del', text, newLineNo: null });
+      rows.push({ kind: 'del', text, newLineNo: null, oldLineNo: oldNo });
+      oldNo += 1;
     } else {
-      rows.push({ kind: 'context', text, newLineNo: newNo });
+      rows.push({ kind: 'context', text, newLineNo: newNo, oldLineNo: oldNo });
       newNo += 1;
+      oldNo += 1;
     }
   }
   return rows;
+}
+
+/**
+ * The line number a comment on this row should reference: the new-file number
+ * for added/context rows, or the old-file number for deleted rows. This is what
+ * makes deleted lines commentable.
+ */
+function commentLineFor(row: DiffRow): number | null {
+  return row.newLineNo ?? row.oldLineNo;
 }
 
 function rowColor(kind: DiffRow['kind']): React.CSSProperties {
@@ -78,7 +93,9 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  const [activeLine, setActiveLine] = useState<{ filePath: string; lineNumber: number } | null>(null);
+  // Keyed by the unique row key so a deleted line and a new line that happen to
+  // share a number don't both open the comment form.
+  const [activeLine, setActiveLine] = useState<{ rowKey: string; filePath: string; lineNumber: number } | null>(null);
   const [commentText, setCommentText] = useState('');
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -161,13 +178,19 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
   }
 
   function renderLine(file: DiffFile, row: DiffRow, key: string): React.ReactElement {
-    const canComment = row.newLineNo !== null && row.kind !== 'header';
-    const lineDrafts = canComment ? draftsFor(file.path, row.newLineNo!) : [];
-    const isActive =
-      activeLine !== null &&
-      activeLine.filePath === file.path &&
-      row.newLineNo !== null &&
-      activeLine.lineNumber === row.newLineNo;
+    const commentLine = commentLineFor(row);
+    const canComment = commentLine !== null && row.kind !== 'header';
+    const lineDrafts = canComment ? draftsFor(file.path, commentLine) : [];
+    const isActive = activeLine !== null && activeLine.rowKey === key;
+
+    const openForm = (): void => {
+      if (canComment) {
+        setActiveLine({ rowKey: key, filePath: file.path, lineNumber: commentLine });
+        setCommentText('');
+      }
+    };
+
+    const lineLabel = row.kind === 'del' ? `deleted line ${commentLine}` : `line ${commentLine}`;
 
     return (
       <div key={key} className={`diff-panel__row diff-panel__row--${row.kind}`}>
@@ -181,20 +204,14 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
             cursor: canComment ? 'pointer' : 'default',
             ...rowColor(row.kind),
           }}
-          onClick={() => {
-            if (canComment) {
-              setActiveLine({ filePath: file.path, lineNumber: row.newLineNo! });
-              setCommentText('');
-            }
-          }}
+          onClick={openForm}
           role={canComment ? 'button' : undefined}
           tabIndex={canComment ? 0 : undefined}
-          aria-label={canComment ? `Add comment on ${file.path} line ${row.newLineNo}` : undefined}
+          aria-label={canComment ? `Add comment on ${file.path} ${lineLabel}` : undefined}
           onKeyDown={(e) => {
             if (canComment && (e.key === 'Enter' || e.key === ' ')) {
               e.preventDefault();
-              setActiveLine({ filePath: file.path, lineNumber: row.newLineNo! });
-              setCommentText('');
+              openForm();
             }
           }}
         >
@@ -203,7 +220,7 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
             aria-hidden="true"
             style={{ width: 44, flexShrink: 0, textAlign: 'right', paddingRight: 8, color: 'var(--text-secondary, #8b949e)', userSelect: 'none' }}
           >
-            {row.newLineNo ?? ''}
+            {row.newLineNo ?? row.oldLineNo ?? ''}
           </span>
           <span className="diff-panel__linetext" style={{ flex: 1 }}>
             {row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}
@@ -234,19 +251,19 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
               value={commentText}
               onChange={(e) => { setCommentText(e.target.value); }}
               placeholder="Add a review comment…"
-              aria-label={`Comment text for ${file.path} line ${row.newLineNo}`}
+              aria-label={`Comment text for ${file.path} ${lineLabel}`}
               autoFocus
               style={{ flex: 1 }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  void submitComment(file.path, row.newLineNo!);
+                  void submitComment(file.path, commentLine!);
                 } else if (e.key === 'Escape') {
                   setActiveLine(null);
                 }
               }}
             />
-            <button type="button" onClick={() => { void submitComment(file.path, row.newLineNo!); }}>
+            <button type="button" onClick={() => { void submitComment(file.path, commentLine!); }}>
               Add
             </button>
             <button type="button" onClick={() => { setActiveLine(null); }}>

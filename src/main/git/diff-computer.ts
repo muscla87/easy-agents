@@ -14,6 +14,48 @@ function runGitDiff(worktreePath: string, args: string[]): string {
   });
 }
 
+/**
+ * Run a git diff that is expected to report differences via a non-zero exit
+ * code (`git diff --no-index` exits 1 when the two inputs differ). The diff
+ * text is still on stdout in that case, so we return it instead of throwing.
+ */
+function runGitDiffAllowDiff(worktreePath: string, args: string[]): string {
+  try {
+    return runGitDiff(worktreePath, args);
+  } catch (err) {
+    const e = err as { status?: number; stdout?: string | Buffer };
+    if (e.status === 1 && e.stdout != null) {
+      return typeof e.stdout === 'string' ? e.stdout : e.stdout.toString('utf8');
+    }
+    throw err;
+  }
+}
+
+/** Worktree-relative paths of files git is not yet tracking (respecting .gitignore). */
+function listUntrackedFiles(worktreePath: string): string[] {
+  const out = runGitDiff(worktreePath, ['ls-files', '--others', '--exclude-standard']);
+  return out
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+}
+
+/**
+ * Synthesize unified-diff text for untracked files. `git diff HEAD` ignores
+ * files git does not track, so new files would otherwise never appear in the
+ * uncommitted view. Diffing each against /dev/null yields a normal "new file"
+ * diff the parser already understands.
+ */
+function computeUntrackedDiff(worktreePath: string): string {
+  let raw = '';
+  for (const file of listUntrackedFiles(worktreePath)) {
+    const d = runGitDiffAllowDiff(worktreePath, ['diff', '--no-index', '--', '/dev/null', file]);
+    if (d.length === 0) continue;
+    raw += d.endsWith('\n') ? d : `${d}\n`;
+  }
+  return raw;
+}
+
 /** Parse raw unified-diff text (`git diff` output) into a {@link DiffResult}. */
 export function parseUnifiedDiff(raw: string): DiffResult {
   const files: DiffFile[] = [];
@@ -59,10 +101,19 @@ export function parseUnifiedDiff(raw: string): DiffResult {
       current.status = 'renamed';
       continue;
     }
-    if (line.startsWith('--- ')) continue;
+    if (line.startsWith('--- ')) {
+      // `--- /dev/null` marks an added file (covers `git diff --no-index`).
+      if (line === '--- /dev/null') current.status = 'added';
+      continue;
+    }
     if (line.startsWith('+++ ')) {
-      const m = /^\+\+\+ b\/(.+)$/.exec(line);
-      if (m !== null) current.path = m[1]!;
+      if (line === '+++ /dev/null') {
+        // `+++ /dev/null` marks a deleted file.
+        current.status = 'deleted';
+      } else {
+        const m = /^\+\+\+ b\/(.+)$/.exec(line);
+        if (m !== null) current.path = m[1]!;
+      }
       continue;
     }
     if (line.startsWith('@@')) {
@@ -93,9 +144,14 @@ export function parseUnifiedDiff(raw: string): DiffResult {
   return { files, totalAdditions, totalDeletions };
 }
 
-/** Uncommitted changes (staged + unstaged) relative to HEAD. */
+/**
+ * Uncommitted changes (staged + unstaged) relative to HEAD, including new
+ * untracked files (which `git diff HEAD` omits) so they show in the diff panel.
+ */
 export function computeUncommittedDiff(worktreePath: string): DiffResult {
-  return parseUnifiedDiff(runGitDiff(worktreePath, ['diff', 'HEAD']));
+  const tracked = runGitDiff(worktreePath, ['diff', 'HEAD']);
+  const untracked = computeUntrackedDiff(worktreePath);
+  return parseUnifiedDiff(tracked.length > 0 && !tracked.endsWith('\n') ? `${tracked}\n${untracked}` : `${tracked}${untracked}`);
 }
 
 /** All changes on the workspace branch relative to its base branch. */
