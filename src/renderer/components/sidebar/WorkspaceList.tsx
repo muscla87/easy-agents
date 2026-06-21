@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ErrorBanner, EmptyState, Button } from '../common/index.js';
 import { useWorkspaceStore } from '../../store/workspace-store.js';
 import { useRepositoryStore } from '../../store/repository-store.js';
+import { useSettingsStore } from '../../store/settings-store.js';
 import { StatusBadge } from './StatusBadge.js';
 import { NewWorkspaceDialog } from '../workspace/NewWorkspaceDialog.js';
 import { DeleteWorkspaceDialog } from '../workspace/DeleteWorkspaceDialog.js';
@@ -21,6 +22,7 @@ const PR_STALE_MS = 10 * 60 * 1000;
 
 export function WorkspaceList(): React.ReactElement {
   const workspaces = useWorkspaceStore((s) => s.workspaces);
+  const autoWorkspaceTitles = useSettingsStore((s) => s.autoWorkspaceTitles);
   const loading = useWorkspaceStore((s) => s.loading);
   const error = useWorkspaceStore((s) => s.error);
   const fetchWorkspaces = useWorkspaceStore((s) => s.fetchWorkspaces);
@@ -136,6 +138,10 @@ export function WorkspaceList(): React.ReactElement {
             </svg>
           </button>
         </div>
+
+        {autoWorkspaceTitles && ws.title !== null && (
+          <div className="workspace-list__item-title" title={ws.title}>{ws.title}</div>
+        )}
 
         {ws.pullRequest !== null && (
           <div className="workspace-list__item-pr" style={{ fontSize: 12 }}>

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { SETTINGS_KEYS } from '../../../src/shared/settings-keys.js';
 
 // Settings DAO mock — hoisted before the module under test is imported.
 vi.mock('../../../src/main/storage/settings-dao.js', () => ({
@@ -42,5 +43,12 @@ describe('handleSettingsSet', () => {
     await handleSettingsSet({ key: 'worktreeRoot', value: '/custom/worktrees' });
 
     expect(mockDao.set).toHaveBeenCalledWith('worktreeRoot', '/custom/worktrees');
+  });
+});
+
+describe('SETTINGS_KEYS', () => {
+  it('includes autoWorkspaceTitles key for US3 toggle', () => {
+    expect(SETTINGS_KEYS).toHaveProperty('autoWorkspaceTitles');
+    expect(SETTINGS_KEYS.autoWorkspaceTitles).toBe('autoWorkspaceTitles');
   });
 });

@@ -11,6 +11,7 @@ interface SettingsState {
   terminalFontSize: number;
   terminalShell: string;
   terminalShellArgs: string;
+  autoWorkspaceTitles: boolean;
   loading: boolean;
   error: string | null;
 }
@@ -23,6 +24,7 @@ interface SettingsActions {
   setTerminalFontSize: (value: number) => Promise<void>;
   setTerminalShell: (value: string) => Promise<void>;
   setTerminalShellArgs: (value: string) => Promise<void>;
+  setAutoWorkspaceTitles: (value: boolean) => Promise<void>;
   clearError: () => void;
 }
 
@@ -32,18 +34,20 @@ export const useSettingsStore = create<SettingsState & SettingsActions>((set) =>
   terminalFontSize: DEFAULT_TERMINAL_FONT_SIZE,
   terminalShell: '',
   terminalShellArgs: '',
+  autoWorkspaceTitles: true,
   loading: false,
   error: null,
 
   fetchSettings: async () => {
     set({ loading: true, error: null });
     try {
-      const [worktreeRoot, fontFamily, fontSize, shell, shellArgs] = await Promise.all([
+      const [worktreeRoot, fontFamily, fontSize, shell, shellArgs, autoTitles] = await Promise.all([
         window.api.settings.get({ key: SETTINGS_KEYS.worktreeRoot }),
         window.api.settings.get({ key: SETTINGS_KEYS.terminalFontFamily }),
         window.api.settings.get({ key: SETTINGS_KEYS.terminalFontSize }),
         window.api.settings.get({ key: SETTINGS_KEYS.terminalShell }),
         window.api.settings.get({ key: SETTINGS_KEYS.terminalShellArgs }),
+        window.api.settings.get({ key: SETTINGS_KEYS.autoWorkspaceTitles }),
       ]);
       const parsedSize = fontSize !== null ? Number.parseInt(fontSize, 10) : NaN;
       const terminalFontSize = Number.isFinite(parsedSize) && parsedSize > 0 ? parsedSize : DEFAULT_TERMINAL_FONT_SIZE;
@@ -53,6 +57,7 @@ export const useSettingsStore = create<SettingsState & SettingsActions>((set) =>
         terminalFontSize,
         terminalShell: shell ?? '',
         terminalShellArgs: shellArgs ?? '',
+        autoWorkspaceTitles: autoTitles !== 'false',
         loading: false,
       });
       // Push the loaded font prefs into the live terminal registry.
@@ -117,6 +122,15 @@ export const useSettingsStore = create<SettingsState & SettingsActions>((set) =>
     try {
       await window.api.settings.set({ key: SETTINGS_KEYS.terminalShellArgs, value });
       set({ terminalShellArgs: value });
+    } catch (err) {
+      set({ error: errorMessage(err) });
+    }
+  },
+
+  setAutoWorkspaceTitles: async (value: boolean) => {
+    try {
+      await window.api.settings.set({ key: SETTINGS_KEYS.autoWorkspaceTitles, value: String(value) });
+      set({ autoWorkspaceTitles: value });
     } catch (err) {
       set({ error: errorMessage(err) });
     }

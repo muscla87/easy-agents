@@ -19,6 +19,7 @@ export interface Workspace {
   worktreePath: string;
   baseBranch: string;
   status: WorkspaceStatus;
+  title: string | null;
   createdAt: string;
   updatedAt: string;
 }

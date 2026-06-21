@@ -8,6 +8,7 @@ export function SettingsPage(): React.ReactElement {
   const terminalFontSize = useSettingsStore((s) => s.terminalFontSize);
   const terminalShell = useSettingsStore((s) => s.terminalShell);
   const terminalShellArgs = useSettingsStore((s) => s.terminalShellArgs);
+  const autoWorkspaceTitles = useSettingsStore((s) => s.autoWorkspaceTitles);
   const loading = useSettingsStore((s) => s.loading);
   const error = useSettingsStore((s) => s.error);
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
@@ -17,6 +18,7 @@ export function SettingsPage(): React.ReactElement {
   const setTerminalFontSize = useSettingsStore((s) => s.setTerminalFontSize);
   const setTerminalShell = useSettingsStore((s) => s.setTerminalShell);
   const setTerminalShellArgs = useSettingsStore((s) => s.setTerminalShellArgs);
+  const setAutoWorkspaceTitles = useSettingsStore((s) => s.setAutoWorkspaceTitles);
   const clearError = useSettingsStore((s) => s.clearError);
 
   useEffect(() => {
@@ -154,6 +156,26 @@ export function SettingsPage(): React.ReactElement {
             autoComplete="off"
             spellCheck={false}
           />
+        </section>
+      )}
+
+      {!loading && (
+        <section className="settings-page__section" aria-label="Workspace titles">
+          <span className="settings-page__section-title">Workspace titles</span>
+
+          <label className="settings-page__label settings-page__label--checkbox">
+            <input
+              type="checkbox"
+              checked={autoWorkspaceTitles}
+              onChange={(e) => { void setAutoWorkspaceTitles(e.target.checked); }}
+              aria-label="Auto-generate workspace titles"
+            />
+            {' '}Auto-generate workspace titles
+          </label>
+          <p className="settings-page__hint">
+            Summarizes each workspace&apos;s task and shows it in the sidebar. Uses
+            the local Claude Code CLI (no external API key required).
+          </p>
         </section>
       )}
     </div>

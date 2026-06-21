@@ -861,6 +861,15 @@ select {
   text-overflow: ellipsis;
 }
 
+.workspace-list__item-title {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 1px 4px 0;
+}
+
 .workspace-list__item-pr a {
   color: var(--color-accent);
 }
@@ -1177,6 +1186,14 @@ select {
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-primary);
+}
+
+.settings-page__label--checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 400;
 }
 
 .settings-page__hint {

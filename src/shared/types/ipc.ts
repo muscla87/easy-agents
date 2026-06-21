@@ -128,6 +128,7 @@ export type FsListDirectoryResult = FileTreeNode[];
 
 // ── Push Event Payloads ─────────────────────────────────────────────────────
 
+export interface WorkspaceTitleUpdatedEvent { workspaceId: string; title: string }
 export interface TerminalOutputEvent { terminalId: string; data: string }
 export interface TerminalExitEvent {
   terminalId: string;

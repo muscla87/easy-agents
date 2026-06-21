@@ -8,6 +8,7 @@ import { registerDiffHandlers } from './diff-handlers.js';
 import { registerCommentHandlers } from './comment-handlers.js';
 import { registerPrHandlers } from './pr-handlers.js';
 import { registerSettingsHandlers } from './settings-handlers.js';
+import { registerTitleHandlers } from './title-handlers.js';
 
 export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerSetupHandlers();
@@ -19,4 +20,5 @@ export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerCommentHandlers();
   registerPrHandlers(mainWindow);
   registerSettingsHandlers(mainWindow);
+  registerTitleHandlers(mainWindow);
 }

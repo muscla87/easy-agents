@@ -9,6 +9,7 @@ export const SETTINGS_KEYS = {
   terminalFontSize: 'terminalFontSize',
   terminalShell: 'terminalShell',
   terminalShellArgs: 'terminalShellArgs',
+  autoWorkspaceTitles: 'autoWorkspaceTitles',
 } as const;
 
 export type SettingKey = (typeof SETTINGS_KEYS)[keyof typeof SETTINGS_KEYS];

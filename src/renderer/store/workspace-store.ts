@@ -17,10 +17,13 @@ interface WorkspaceActions {
   setWorkspaceStatus: (id: string, status: WorkspaceStatus) => Promise<void>;
   deleteWorkspace: (id: string, force: boolean) => Promise<void>;
   updateWorkspacePR: (workspaceId: string, pullRequest: WorkspaceWithPR['pullRequest']) => void;
+  updateWorkspaceTitle: (workspaceId: string, title: string) => void;
   clearError: () => void;
 }
 
-export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set) => ({
+let titleUpdatedUnsub: (() => void) | null = null;
+
+export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set, get) => ({
   workspaces: [],
   activeWorkspaceId: null,
   loading: false,
@@ -31,6 +34,12 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set)
     try {
       const workspaces = await window.api.workspace.list();
       set({ workspaces, loading: false });
+
+      // Subscribe to live title updates (idempotent: unsub previous listener first)
+      if (titleUpdatedUnsub) titleUpdatedUnsub();
+      titleUpdatedUnsub = window.api.workspace.onTitleUpdated((payload) => {
+        get().updateWorkspaceTitle(payload.workspaceId, payload.title);
+      });
     } catch (err) {
       set({ error: errorMessage(err), loading: false });
     }
@@ -73,6 +82,14 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set)
     set((state) => ({
       workspaces: state.workspaces.map((w) =>
         w.id === workspaceId ? { ...w, pullRequest } : w,
+      ),
+    }));
+  },
+
+  updateWorkspaceTitle: (workspaceId: string, title: string) => {
+    set((state) => ({
+      workspaces: state.workspaces.map((w) =>
+        w.id === workspaceId ? { ...w, title } : w,
       ),
     }));
   },

@@ -33,6 +33,7 @@ import type {
   DiffChangedEvent,
   PrUpdatedEvent,
   SetupStatusChangedEvent,
+  WorkspaceTitleUpdatedEvent,
 } from '../shared/types/index.js';
 
 type EventHandler<T> = (payload: T) => void;
@@ -87,6 +88,11 @@ const api = {
       invoke('workspace:getPendingChangesCount', args),
     delete: (args: WorkspaceDeleteArgs): Promise<void> =>
       invoke('workspace:delete', args),
+    onTitleUpdated: (handler: EventHandler<WorkspaceTitleUpdatedEvent>): (() => void) => {
+      const listener = (_: Electron.IpcRendererEvent, payload: WorkspaceTitleUpdatedEvent) => handler(payload);
+      ipcRenderer.on('workspace:titleUpdated', listener);
+      return () => ipcRenderer.removeListener('workspace:titleUpdated', listener);
+    },
   },
 
   // ── Terminal ──────────────────────────────────────────────────────────────
