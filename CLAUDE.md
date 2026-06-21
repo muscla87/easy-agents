@@ -1,7 +1,7 @@
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/001-agent-workspace-manager/plan.md
+at specs/002-multiline-comments/plan.md
 <!-- SPECKIT END -->
 
 ## Definition of Done (Constitution VI — Working Software Every Iteration)

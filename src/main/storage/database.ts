@@ -45,7 +45,7 @@ export function initDatabase(): Database.Database {
   return db;
 }
 
-function runMigrations(database: Database.Database): void {
+export function runMigrations(database: Database.Database): void {
   // Ensure migrations tracking table exists
   database.exec(`
     CREATE TABLE IF NOT EXISTS schema_migrations (

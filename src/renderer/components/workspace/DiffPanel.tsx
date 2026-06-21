@@ -5,20 +5,9 @@ import type {
   DiffFile,
   DiffHunk,
   ReviewComment,
+  DiffSide,
 } from '@shared/types/entities.js';
-
-/**
- * DiffPanel (US4 / T063 + T064).
- *
- * Renders the workspace diff with an uncommitted / branch-diff mode toggle and
- * auto-refreshes (debounced 500ms) when the main process emits `diff:changed`.
- *
- * Note: rather than embed Monaco's DiffEditor — which needs full original +
- * modified file texts and web-worker wiring that is brittle in a packaged
- * Electron build — this renders the already-parsed unified hunks from
- * DiffResult directly. That keeps the build simple and makes the inline
- * per-line comment overlay (T064) straightforward.
- */
+import { formatLineRef } from '@shared/comments/line-ref.js';
 
 type DiffMode = 'uncommitted' | 'branch';
 
@@ -35,6 +24,15 @@ interface DiffRow {
   newLineNo: number | null;
   /** Line number in the old file (null for added/header rows). */
   oldLineNo: number | null;
+}
+
+interface RangeAnchor {
+  rowKey: string;
+  filePath: string;
+  line: number;
+  side: DiffSide;
+  hunkIdx: number;
+  displayOrder: number;
 }
 
 function hunkToRows(hunk: DiffHunk): DiffRow[] {
@@ -64,11 +62,6 @@ function hunkToRows(hunk: DiffHunk): DiffRow[] {
   return rows;
 }
 
-/**
- * The line number a comment on this row should reference: the new-file number
- * for added/context rows, or the old-file number for deleted rows. This is what
- * makes deleted lines commentable.
- */
 function commentLineFor(row: DiffRow): number | null {
   return row.newLineNo ?? row.oldLineNo;
 }
@@ -93,9 +86,8 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
-  // Keyed by the unique row key so a deleted line and a new line that happen to
-  // share a number don't both open the comment form.
-  const [activeLine, setActiveLine] = useState<{ rowKey: string; filePath: string; lineNumber: number } | null>(null);
+  const [selStart, setSelStart] = useState<RangeAnchor | null>(null);
+  const [selEnd, setSelEnd] = useState<RangeAnchor | null>(null);
   const [commentText, setCommentText] = useState('');
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -121,19 +113,20 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
     }
   }, [workspace.id, mode]);
 
-  // Initial + mode-change load.
   useEffect(() => {
     setLoading(true);
     void loadDiff();
     void loadDrafts();
   }, [loadDiff, loadDrafts]);
 
-  // Auto-refresh on file changes (debounced 500ms).
   useEffect(() => {
     const unsub = window.api.diff.onChanged((payload) => {
       if (payload.workspaceId !== workspace.id) return;
       if (debounceRef.current !== null) clearTimeout(debounceRef.current);
       debounceRef.current = setTimeout(() => {
+        setSelStart(null);
+        setSelEnd(null);
+        setCommentText('');
         void loadDiff();
       }, 500);
     });
@@ -143,17 +136,35 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
     };
   }, [workspace.id, loadDiff]);
 
+  function normalizedSel(): { start: RangeAnchor; end: RangeAnchor } | null {
+    if (!selStart) return null;
+    const e = selEnd ?? selStart;
+    return selStart.displayOrder <= e.displayOrder
+      ? { start: selStart, end: e }
+      : { start: e, end: selStart };
+  }
+
   const draftsFor = useCallback(
-    (filePath: string, lineNumber: number): ReviewComment[] =>
-      drafts.filter((c) => c.filePath === filePath && c.lineNumber === lineNumber),
+    (filePath: string, line: number, side: DiffSide): ReviewComment[] =>
+      drafts.filter((c) => c.filePath === filePath && c.startLine === line && c.startSide === side),
     [drafts],
   );
 
-  async function submitComment(filePath: string, lineNumber: number): Promise<void> {
-    if (commentText.trim() === '') return;
-    await window.api.comment.add({ workspaceId: workspace.id, filePath, lineNumber, text: commentText });
+  async function submitComment(): Promise<void> {
+    if (commentText.trim() === '' || !selStart) return;
+    const sel = normalizedSel()!;
+    await window.api.comment.add({
+      workspaceId: workspace.id,
+      filePath: sel.start.filePath,
+      startLine: sel.start.line,
+      startSide: sel.start.side,
+      endLine: sel.end.line,
+      endSide: sel.end.side,
+      text: commentText,
+    });
     setCommentText('');
-    setActiveLine(null);
+    setSelStart(null);
+    setSelEnd(null);
     await loadDrafts();
   }
 
@@ -177,43 +188,103 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
     }
   }
 
-  function renderLine(file: DiffFile, row: DiffRow, key: string): React.ReactElement {
+  function renderLine(
+    file: DiffFile,
+    row: DiffRow,
+    key: string,
+    hunkIdx: number,
+    displayOrder: number,
+  ): React.ReactElement {
     const commentLine = commentLineFor(row);
     const canComment = commentLine !== null && row.kind !== 'header';
-    const lineDrafts = canComment ? draftsFor(file.path, commentLine) : [];
-    const isActive = activeLine !== null && activeLine.rowKey === key;
+    const side: DiffSide = row.kind === 'del' ? 'old' : 'new';
+    const lineDrafts = canComment ? draftsFor(file.path, commentLine, side) : [];
+    const isActive = selStart !== null && selStart.rowKey === key;
 
-    const openForm = (): void => {
-      if (canComment) {
-        setActiveLine({ rowKey: key, filePath: file.path, lineNumber: commentLine });
+    const sel = normalizedSel();
+    const isInRange =
+      sel !== null &&
+      file.path === (selStart?.filePath ?? '') &&
+      displayOrder >= sel.start.displayOrder &&
+      displayOrder <= sel.end.displayOrder;
+
+    const isRangeStart = selStart !== null && selStart.rowKey === key;
+
+    const makeAnchor = (): RangeAnchor => ({
+      rowKey: key,
+      filePath: file.path,
+      line: commentLine!,
+      side,
+      hunkIdx,
+      displayOrder,
+    });
+
+    const handleClick = (shiftKey: boolean): void => {
+      if (!canComment) return;
+      if (shiftKey && selStart !== null) {
+        if (selStart.filePath === file.path && selStart.hunkIdx === hunkIdx) {
+          setSelEnd(makeAnchor());
+        }
+      } else {
+        setSelStart(makeAnchor());
+        setSelEnd(null);
         setCommentText('');
+      }
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+      if (!canComment) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelStart(null);
+        setSelEnd(null);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (e.shiftKey && selStart !== null) {
+          if (selStart.filePath === file.path && selStart.hunkIdx === hunkIdx) {
+            setSelEnd(makeAnchor());
+          }
+        } else {
+          setSelStart(makeAnchor());
+          setSelEnd(null);
+          setCommentText('');
+        }
       }
     };
 
     const lineLabel = row.kind === 'del' ? `deleted line ${commentLine}` : `line ${commentLine}`;
 
+    const baseStyle = rowColor(row.kind);
+    const rowStyle: React.CSSProperties = isInRange
+      ? {
+          ...baseStyle,
+          background: isRangeStart
+            ? 'rgba(56,139,253,0.18)'
+            : 'rgba(56,139,253,0.18)',
+          borderLeft: isRangeStart ? '3px solid #388bfd' : baseStyle.borderLeft,
+        }
+      : baseStyle;
+
     return (
       <div key={key} className={`diff-panel__row diff-panel__row--${row.kind}`}>
         <div
           className="diff-panel__line"
+          data-diff-side={canComment ? side : undefined}
           style={{
             display: 'flex',
             fontFamily: 'Menlo, Monaco, "Courier New", monospace',
             fontSize: 12,
             whiteSpace: 'pre-wrap',
             cursor: canComment ? 'pointer' : 'default',
-            ...rowColor(row.kind),
+            ...rowStyle,
           }}
-          onClick={openForm}
+          onClick={(e) => { handleClick(e.shiftKey); }}
           role={canComment ? 'button' : undefined}
           tabIndex={canComment ? 0 : undefined}
           aria-label={canComment ? `Add comment on ${file.path} ${lineLabel}` : undefined}
-          onKeyDown={(e) => {
-            if (canComment && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault();
-              openForm();
-            }
-          }}
+          onKeyDown={handleKeyDown}
         >
           <span
             className="diff-panel__lineno"
@@ -229,7 +300,8 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
         </div>
 
         {lineDrafts.map((c) => (
-          <div key={c.id} className="diff-panel__comment" role="note" style={{ margin: '2px 0 2px 44px', padding: '4px 8px', background: 'rgba(56, 139, 253, 0.12)', borderLeft: '3px solid #388bfd', fontSize: 12 }}>
+          <div key={c.id} data-testid="comment-chip" className="diff-panel__comment" role="note" style={{ margin: '2px 0 2px 44px', padding: '4px 8px', background: 'rgba(56, 139, 253, 0.12)', borderLeft: '3px solid #388bfd', fontSize: 12 }}>
+            <span style={{ fontWeight: 600, marginRight: 6 }}>{formatLineRef(c)}</span>
             <span>{c.commentText}</span>
             <button
               type="button"
@@ -250,23 +322,29 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
               className="diff-panel__comment-input"
               value={commentText}
               onChange={(e) => { setCommentText(e.target.value); }}
-              placeholder="Add a review comment…"
+              placeholder={(() => {
+                if (!selEnd) return 'Add a review comment…';
+                const ns = normalizedSel()!;
+                const startRef = formatLineRef({ startLine: ns.start.line, startSide: ns.start.side, endLine: ns.start.line, endSide: ns.start.side });
+                return `Add range comment (${startRef}-L${ns.end.line})…`;
+              })()}
               aria-label={`Comment text for ${file.path} ${lineLabel}`}
               autoFocus
               style={{ flex: 1 }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  void submitComment(file.path, commentLine!);
+                  void submitComment();
                 } else if (e.key === 'Escape') {
-                  setActiveLine(null);
+                  setSelStart(null);
+                  setSelEnd(null);
                 }
               }}
             />
-            <button type="button" onClick={() => { void submitComment(file.path, commentLine!); }}>
+            <button type="button" onClick={() => { void submitComment(); }}>
               Add
             </button>
-            <button type="button" onClick={() => { setActiveLine(null); }}>
+            <button type="button" onClick={() => { setSelStart(null); setSelEnd(null); setCommentText(''); }}>
               Cancel
             </button>
           </div>
@@ -339,7 +417,9 @@ export function DiffPanel({ workspace, onCommentsSent }: DiffPanelProps): React.
                 <span style={{ color: 'var(--text-secondary, #8b949e)' }}>({file.status})</span>
               </div>
               {file.hunks.map((hunk, hi) =>
-                hunkToRows(hunk).map((row, ri) => renderLine(file, row, `${file.path}-${hi}-${ri}`)),
+                hunkToRows(hunk).map((row, ri) =>
+                  renderLine(file, row, `${file.path}-${hi}-${ri}`, hi, hi * 1000 + ri),
+                ),
               )}
             </div>
           ))}

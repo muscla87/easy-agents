@@ -8,6 +8,17 @@
 
 **Input**: User description: "Select multiple lines during review comments — allow selecting multiple consecutive lines in the diff review panel when adding a review comment, so one comment can apply to a line range instead of a single line. Single-line commenting must keep working. Persist the start and end line, show the range on the comment chip and in the comment history, and include the line range in the structured context sent to the Claude session."
 
+## Clarifications
+
+### Session 2026-06-21
+
+- Q: How should a reviewer select a multi-line range in the diff panel? → A: Click the start line, then Shift-click the end line to extend the range; a plain single click still creates a single-line comment (GitHub-style).
+- Q: How should a range's line reference be persisted/expressed when it spans mixed added/deleted/context line types? → A: Allow a range over any contiguous displayed rows; persist start line, end line, and the side (old vs new file) each endpoint refers to, so the reference is unambiguous on reload and in the Claude context.
+- Q: What happens to an in-progress (unsubmitted) range selection when the diff auto-refreshes? → A: Clear the in-progress selection (same as cancel); the reviewer re-selects against the fresh diff.
+- Q: May a range span across a hunk boundary (covering undisplayed lines), or must it stay within one hunk? → A: Single hunk only; start and end must be within the same hunk and a selection cannot cross the @@ header / hunk gap.
+- Q: Can a reviewer adjust an existing draft comment's range, or must they delete and recreate it? → A: Delete and recreate; there is no in-place range-editing affordance (matches existing comment behavior).
+- Q: What measurable responsiveness target governs range selection and comment submission? → A: UI feedback within 250ms (p95) for a typical diff.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Comment on a Range of Lines (Priority: P1)
@@ -102,12 +113,22 @@ history and confirm the archived entry shows the same range.
   (Out of scope — a comment range is constrained to a single file; a selection that
   crosses files is not permitted.)
 - What happens when the range includes a mix of added, removed, and context lines?
+  → Permitted: a range covers every displayed row between the start and end
+  (inclusive), whatever their type, as long as they fall within one hunk.
 - How is the range presented when one or more lines in the middle of the range are
-  unchanged context lines?
+  unchanged context lines? → The full inclusive span (including any middle context
+  lines) is shown as covered by the one comment; no lines within the span are
+  excluded.
+- What happens when a range selection would cross a hunk boundary (the @@ header or
+  the collapsed gap between hunks)? → Not permitted; the range is constrained to a
+  single hunk.
 - What happens when the underlying file changes (diff auto-refreshes) while a range
-  is mid-selection but not yet submitted?
+  is mid-selection but not yet submitted? → The in-progress selection is cleared
+  (same as cancel) and the reviewer re-selects against the refreshed diff.
 - What happens when a range's start or end refers to a deleted line (old-file line
-  number) versus an added/context line (new-file line number)?
+  number) versus an added/context line (new-file line number)? → Each endpoint is
+  persisted with the side (old vs new file) it refers to, so the reference is
+  unambiguous; a range may freely span deleted, added, and context rows.
 
 ## Requirements *(mandatory)*
 
@@ -137,14 +158,37 @@ history and confirm the archived entry shows the same range.
   continue to load, display, send, and archive correctly.
 - **FR-010**: Users MUST be able to cancel an in-progress range selection before
   submitting, clearing the selection without recording a comment.
+- **FR-011**: Range selection MUST use the interaction: click the start line, then
+  Shift-click the end line to extend the range. A plain single click (no Shift)
+  MUST continue to create a single-line comment with no range-selection step. The
+  selection MUST also be operable via keyboard (e.g. Shift+Arrow) to satisfy
+  accessibility requirements.
+- **FR-012**: A range MAY span any contiguous displayed diff rows (added, deleted,
+  and context lines). The system MUST persist, for each endpoint, both the line
+  number and the side it refers to (old file for deleted lines, new file for
+  added/context lines) so the reference is unambiguous on reload, in the diff
+  display, and in the structured context sent to Claude.
+- **FR-013**: If the diff auto-refreshes while a range selection is in progress and
+  not yet submitted, the system MUST clear the in-progress selection (equivalent to
+  cancel) and record no comment.
+- **FR-014**: A range MUST be constrained to a single hunk; the system MUST NOT
+  allow a range whose start and end fall in different hunks or that crosses a hunk
+  header / collapsed gap. The covered span is every displayed row between start and
+  end inclusive, regardless of line type (added, deleted, or context).
+- **FR-015**: The system is NOT required to support editing an existing comment's
+  range in place; a reviewer changes a range by deleting the comment and creating a
+  new one, consistent with the existing delete-only comment behavior.
 
 ### Key Entities
 
 - **ReviewComment**: An inline annotation on a diff; linked to a workspace and a
   single file. Extended from a single line number to a line **range** with a start
-  line and an end line (equal for single-line comments). Retains comment text and
-  sent/archived status. The range is the reference used both for in-diff display and
-  for the structured context delivered to the Claude session.
+  line and an end line (equal for single-line comments). Each endpoint also carries
+  the **side** it refers to — old file (deleted lines) or new file (added/context
+  lines) — so a range that spans mixed line types is unambiguous. Retains comment
+  text and sent/archived status. The range (with sides) is the reference used both
+  for in-diff display and for the structured context delivered to the Claude
+  session.
 
 ## Success Criteria *(mandatory)*
 
@@ -159,17 +203,21 @@ history and confirm the archived entry shows the same range.
   user's selection.
 - **SC-004**: A reviewer can distinguish at a glance whether a comment applies to
   one line or a range, without opening or editing the comment.
+- **SC-005**: Range selection (including Shift-click extension) and comment
+  submission reflect in the UI within 250ms (p95) for a typical workspace diff.
 
 ## Assumptions
 
-- A comment range covers contiguous lines as presented in the diff view; the user
-  selects a start and an end line and the comment applies to that inclusive span.
+- A comment range covers contiguous lines as presented within a single hunk of the
+  diff view; the user selects a start and an end line and the comment applies to that
+  inclusive span. A range cannot cross a hunk boundary.
 - Range selection is constrained to a single file in the diff; cross-file ranges are
   out of scope.
 - The existing "send to Claude" and comment-archival behavior (sent comments leave
   the active diff and move to history) is unchanged except for carrying the range.
 - Line references follow the existing diff convention where added/context lines use
   the new-file line number and deleted lines use the old-file line number; a range
-  is expressed in the same terms as today's single-line comments.
+  is expressed in the same terms as today's single-line comments, and each endpoint
+  additionally records which side (old vs new file) it refers to.
 - No change to where or how comments are stored beyond extending the line reference
-  from a single number to a start/end pair.
+  from a single number to a start/end pair, each tagged with its side.

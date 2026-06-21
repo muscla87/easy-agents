@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { WorkspaceWithPR, ReviewComment } from '@shared/types/entities.js';
 import { errorMessage } from '../../lib/ipc-error.js';
+import { formatLineRef } from '@shared/comments/line-ref.js';
 
 /**
  * CommentHistory (US4 / T065). Lists the archived (Sent) review comments for a
@@ -53,7 +54,7 @@ export function CommentHistory({ workspace, refreshKey }: CommentHistoryProps): 
           {comments.map((c) => (
             <li key={c.id} className="comment-history__item" style={{ padding: '6px 8px', borderBottom: '1px solid var(--border-color, #222)', fontSize: 12 }}>
               <div className="comment-history__location" style={{ color: 'var(--text-secondary, #8b949e)', fontFamily: 'Menlo, Monaco, monospace' }}>
-                {c.filePath}:{c.lineNumber}
+                {c.filePath}:{formatLineRef(c)}
               </div>
               <div className="comment-history__text">{c.commentText}</div>
               {c.sentAt !== null && (
