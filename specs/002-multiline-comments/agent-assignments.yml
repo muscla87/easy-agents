@@ -1,0 +1,113 @@
+# Agent Assignments
+# Feature: Multi-Line Review Comments
+# Generated: 2026-06-21
+# Command: /speckit.agent-assign.assign
+
+agents_scanned:
+  - name: "Frontend Developer"
+    source: "project"
+    description: "Expert frontend developer specializing in modern web technologies, React/Vue/Angular frameworks, UI implementation, and performance optimization"
+  - name: "Backend Architect"
+    source: "project"
+    description: "Senior backend architect specializing in scalable system design, database architecture, API development, and cloud infrastructure"
+  - name: "Database Optimizer"
+    source: "project"
+    description: "Expert database specialist focusing on schema design, query optimization, indexing strategies, and performance tuning"
+  - name: "Minimal Change Engineer"
+    source: "project"
+    description: "Engineering specialist focused on minimum-viable diffs — fixes only what was asked, refuses scope creep"
+
+assignments:
+  T001:
+    agent: "default"
+    reason: "Git workflow task, no specialization needed"
+  T002:
+    agent: "default"
+    reason: "General baseline verification — run lint/typecheck/test and confirm green"
+  T003:
+    agent: "Minimal Change Engineer"
+    reason: "Surgical type-file edit adding DiffSide + range fields to entities.ts — zero scope creep risk"
+  T004:
+    agent: "Minimal Change Engineer"
+    reason: "Surgical type-file edit replacing lineNumber with range fields in ipc.ts"
+  T005:
+    agent: "Backend Architect"
+    reason: "Integration test exercising the real initDatabase() boot path and migration 002 — main-process domain"
+  T006:
+    agent: "Database Optimizer"
+    reason: "SQL schema rebuild with range columns, CHECKs, back-fill, and index recreation"
+  T007:
+    agent: "Database Optimizer"
+    reason: "DAO unit tests for range round-trip against the SQLite schema"
+  T008:
+    agent: "Database Optimizer"
+    reason: "DAO implementation reading/writing start_line, start_side, end_line, end_side"
+  T009:
+    agent: "Minimal Change Engineer"
+    reason: "Simple failing unit test for a small pure utility — keep it tight"
+  T010:
+    agent: "Minimal Change Engineer"
+    reason: "Small pure helper in src/shared/ — minimal surface area"
+  T011:
+    agent: "Backend Architect"
+    reason: "IPC handler unit tests for handleCommentAdd range validation — main-process domain"
+  T012:
+    agent: "default"
+    reason: "E2E test harness, no domain specialization needed"
+  T013:
+    agent: "Backend Architect"
+    reason: "IPC handler update in src/main/ipc/ — range validation and insert logic"
+  T014:
+    agent: "Frontend Developer"
+    reason: "React state management for range selection tracking in DiffPanel.tsx"
+  T015:
+    agent: "Frontend Developer"
+    reason: "React event handling for cross-hunk Shift-click rejection (FR-014) in DiffPanel.tsx"
+  T016:
+    agent: "Frontend Developer"
+    reason: "React effect/debounce to clear in-progress selection on diff refresh (FR-013)"
+  T017:
+    agent: "Frontend Developer"
+    reason: "Range overlay rendering, keyboard operability, and WCAG 2.1 AA accessibility (FR-006)"
+  T018:
+    agent: "Frontend Developer"
+    reason: "Submit range via window.api.comment.add and update draftsFor matching in DiffPanel.tsx"
+  T019:
+    agent: "default"
+    reason: "Manual run-the-app verification — no code, just exercise the UI"
+  T020:
+    agent: "default"
+    reason: "E2E test for single-line and legacy back-fill display"
+  T021:
+    agent: "Frontend Developer"
+    reason: "No-Shift single-line path in DiffPanel.tsx — startLine === endLine (FR-002)"
+  T022:
+    agent: "Frontend Developer"
+    reason: "Back-filled legacy draft matching fix in DiffPanel.tsx row-to-comment logic (FR-009)"
+  T023:
+    agent: "default"
+    reason: "Manual run-the-app verification US2 — no code"
+  T024:
+    agent: "Backend Architect"
+    reason: "Failing unit test for range-aware formatCommentBlock in comment-handlers.ts"
+  T025:
+    agent: "Backend Architect"
+    reason: "Update formatCommentBlock in src/main/ipc/comment-handlers.ts to use formatLineRef (FR-007)"
+  T026:
+    agent: "Frontend Developer"
+    reason: "Update CommentHistory.tsx __location line to render formatLineRef instead of :{lineNumber} (FR-008)"
+  T027:
+    agent: "default"
+    reason: "Manual run-the-app verification US3 — no code"
+  T028:
+    agent: "default"
+    reason: "End-to-end validation exercise of quickstart.md scenarios"
+  T029:
+    agent: "default"
+    reason: "Coverage report check via npm run test:coverage"
+  T030:
+    agent: "default"
+    reason: "CI gate execution — lint, typecheck, unit tests, integration tests"
+  T031:
+    agent: "default"
+    reason: "Packaged-build smoke test and manual artifact verification"

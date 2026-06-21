@@ -8,6 +8,7 @@ import type {
   DiffResult,
   FileTreeNode,
   SetupStatus,
+  DiffSide,
 } from './entities';
 
 // IPC Error shape — all handlers reject with this
@@ -76,7 +77,10 @@ export type DiffGetBranchDiffResult = DiffResult;
 export interface CommentAddArgs {
   workspaceId: string;
   filePath: string;
-  lineNumber: number;
+  startLine: number;
+  startSide: DiffSide;
+  endLine: number;
+  endSide: DiffSide;
   text: string;
 }
 export type CommentAddResult = ReviewComment;

@@ -2,7 +2,8 @@ import { handle } from './registry.js';
 import * as workspaceDao from '../storage/workspace-dao.js';
 import * as commentDao from '../storage/review-comment-dao.js';
 import * as ptyManager from '../terminal/pty-manager.js';
-import type { ReviewComment } from '../../shared/types/entities.js';
+import type { DiffSide, ReviewComment } from '../../shared/types/entities.js';
+import { formatLineRef } from '../../shared/comments/line-ref.js';
 import type {
   IpcError,
   CommentAddArgs,
@@ -25,8 +26,16 @@ export async function handleCommentAdd(args: CommentAddArgs): Promise<CommentAdd
   if (!ws) {
     throw ipcError('WORKSPACE_NOT_FOUND', `Workspace not found: ${args.workspaceId}`);
   }
-  if (!Number.isInteger(args.lineNumber) || args.lineNumber <= 0) {
-    throw ipcError('INVALID_LINE', `Invalid line number: ${args.lineNumber}`);
+  if (!Number.isInteger(args.startLine) || args.startLine <= 0 ||
+      !Number.isInteger(args.endLine)   || args.endLine <= 0) {
+    throw ipcError('INVALID_LINE', 'startLine and endLine must be positive integers.');
+  }
+  const validSides: DiffSide[] = ['old', 'new'];
+  if (!validSides.includes(args.startSide) || !validSides.includes(args.endSide)) {
+    throw ipcError('INVALID_SIDE', 'startSide and endSide must be "old" or "new".');
+  }
+  if (args.startSide === args.endSide && args.endLine < args.startLine) {
+    throw ipcError('INVALID_RANGE', 'endLine must be >= startLine when sides are equal.');
   }
   if (args.text.trim() === '') {
     throw ipcError('EMPTY_COMMENT', 'Comment text must not be empty.');
@@ -34,7 +43,10 @@ export async function handleCommentAdd(args: CommentAddArgs): Promise<CommentAdd
   return commentDao.insert({
     workspaceId: args.workspaceId,
     filePath: args.filePath,
-    lineNumber: args.lineNumber,
+    startLine: args.startLine,
+    startSide: args.startSide,
+    endLine: args.endLine,
+    endSide: args.endSide,
     commentText: args.text.trim(),
   });
 }
@@ -65,7 +77,7 @@ export async function handleCommentDelete(args: CommentDeleteArgs): Promise<void
 /** Format draft comments as a structured Markdown block for the Claude prompt. */
 function formatCommentBlock(comments: ReviewComment[]): string {
   const items = comments
-    .map((c, i) => `${i + 1}. \`${c.filePath}:${c.lineNumber}\` — ${c.commentText}`)
+    .map((c, i) => `${i + 1}. \`${c.filePath}:${formatLineRef(c)}\` — ${c.commentText}`)
     .join('\n');
   return [
     '',

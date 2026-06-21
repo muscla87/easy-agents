@@ -2,6 +2,7 @@ export type WorkspaceStatus = 'Started' | 'InProgress' | 'WaitingForReview' | 'M
 export type SessionType = 'Claude' | 'Plain';
 export type PullRequestState = 'Open' | 'Merged' | 'Closed';
 export type ReviewCommentStatus = 'Draft' | 'Sent';
+export type DiffSide = 'old' | 'new';
 
 export interface Repository {
   id: string;
@@ -36,7 +37,10 @@ export interface ReviewComment {
   id: string;
   workspaceId: string;
   filePath: string;
-  lineNumber: number;
+  startLine: number;
+  startSide: DiffSide;
+  endLine: number;
+  endSide: DiffSide;
   commentText: string;
   status: ReviewCommentStatus;
   createdAt: string;

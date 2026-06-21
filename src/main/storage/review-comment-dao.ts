@@ -6,7 +6,10 @@ interface ReviewCommentRow {
   id: string;
   workspace_id: string;
   file_path: string;
-  line_number: number;
+  start_line: number;
+  start_side: 'old' | 'new';
+  end_line: number;
+  end_side: 'old' | 'new';
   comment_text: string;
   status: ReviewCommentStatus;
   created_at: string;
@@ -18,7 +21,10 @@ function rowToReviewComment(row: ReviewCommentRow): ReviewComment {
     id: row.id,
     workspaceId: row.workspace_id,
     filePath: row.file_path,
-    lineNumber: row.line_number,
+    startLine: row.start_line,
+    startSide: row.start_side,
+    endLine: row.end_line,
+    endSide: row.end_side,
     commentText: row.comment_text,
     status: row.status,
     createdAt: row.created_at,
@@ -29,16 +35,19 @@ function rowToReviewComment(row: ReviewCommentRow): ReviewComment {
 export function insert(data: {
   workspaceId: string;
   filePath: string;
-  lineNumber: number;
+  startLine: number;
+  startSide: 'old' | 'new';
+  endLine: number;
+  endSide: 'old' | 'new';
   commentText: string;
 }): ReviewComment {
   const db = getDatabase();
   const id = uuidv4();
   const now = new Date().toISOString();
   db.prepare(
-    `INSERT INTO review_comments (id, workspace_id, file_path, line_number, comment_text, status, created_at, sent_at)
-     VALUES (?, ?, ?, ?, ?, 'Draft', ?, NULL)`,
-  ).run(id, data.workspaceId, data.filePath, data.lineNumber, data.commentText, now);
+    `INSERT INTO review_comments (id, workspace_id, file_path, start_line, start_side, end_line, end_side, comment_text, status, created_at, sent_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Draft', ?, NULL)`,
+  ).run(id, data.workspaceId, data.filePath, data.startLine, data.startSide, data.endLine, data.endSide, data.commentText, now);
   return rowToReviewComment(
     db.prepare<string, ReviewCommentRow>('SELECT * FROM review_comments WHERE id = ?').get(id)!,
   );

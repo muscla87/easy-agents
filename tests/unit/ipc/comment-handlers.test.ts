@@ -53,7 +53,10 @@ const DRAFT_COMMENT: ReviewComment = {
   id: 'c-1',
   workspaceId: 'ws-1',
   filePath: 'src/index.ts',
-  lineNumber: 42,
+  startLine: 5,
+  startSide: 'new',
+  endLine: 12,
+  endSide: 'new',
   commentText: 'please rename this',
   status: 'Draft',
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -78,7 +81,10 @@ describe('handleCommentAdd', () => {
     const result = await handleCommentAdd({
       workspaceId: 'ws-1',
       filePath: 'src/index.ts',
-      lineNumber: 42,
+      startLine: 5,
+      startSide: 'new',
+      endLine: 12,
+      endSide: 'new',
       text: 'please rename this',
     });
 
@@ -86,7 +92,10 @@ describe('handleCommentAdd', () => {
     expect(mockCommentDao.insert).toHaveBeenCalledWith({
       workspaceId: 'ws-1',
       filePath: 'src/index.ts',
-      lineNumber: 42,
+      startLine: 5,
+      startSide: 'new',
+      endLine: 12,
+      endSide: 'new',
       commentText: 'please rename this',
     });
   });
@@ -95,16 +104,16 @@ describe('handleCommentAdd', () => {
     mockWorkspaceDao.findById.mockReturnValue(null);
 
     await expect(
-      handleCommentAdd({ workspaceId: 'no', filePath: 'a', lineNumber: 1, text: 'x' }),
+      handleCommentAdd({ workspaceId: 'no', filePath: 'a', startLine: 1, startSide: 'new', endLine: 1, endSide: 'new', text: 'x' }),
     ).rejects.toMatchObject({ code: 'WORKSPACE_NOT_FOUND' });
     expect(mockCommentDao.insert).not.toHaveBeenCalled();
   });
 
-  it('rejects with INVALID_LINE when lineNumber is not positive', async () => {
+  it('rejects with INVALID_LINE when startLine is not positive', async () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
 
     await expect(
-      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', lineNumber: 0, text: 'x' }),
+      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', startLine: 0, startSide: 'new', endLine: 0, endSide: 'new', text: 'x' }),
     ).rejects.toMatchObject({ code: 'INVALID_LINE' });
     expect(mockCommentDao.insert).not.toHaveBeenCalled();
   });
@@ -113,9 +122,38 @@ describe('handleCommentAdd', () => {
     mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
 
     await expect(
-      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', lineNumber: 5, text: '   ' }),
+      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', startLine: 5, startSide: 'new', endLine: 5, endSide: 'new', text: '   ' }),
     ).rejects.toMatchObject({ code: 'EMPTY_COMMENT' });
     expect(mockCommentDao.insert).not.toHaveBeenCalled();
+  });
+
+  // --- Range validation tests (will FAIL until T013 updates the handler) ---
+
+  it('rejects with INVALID_SIDE when startSide is not a valid DiffSide', async () => {
+    mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
+
+    await expect(
+      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', startLine: 1, startSide: 'bad' as any, endLine: 1, endSide: 'new', text: 'x' }),
+    ).rejects.toMatchObject({ code: 'INVALID_SIDE' });
+    expect(mockCommentDao.insert).not.toHaveBeenCalled();
+  });
+
+  it('rejects with INVALID_RANGE when endLine < startLine on the same side', async () => {
+    mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
+
+    await expect(
+      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', startLine: 10, startSide: 'new', endLine: 5, endSide: 'new', text: 'x' }),
+    ).rejects.toMatchObject({ code: 'INVALID_RANGE' });
+    expect(mockCommentDao.insert).not.toHaveBeenCalled();
+  });
+
+  it('accepts a single-line comment where startLine equals endLine on the same side', async () => {
+    mockWorkspaceDao.findById.mockReturnValue(MOCK_WORKSPACE);
+    mockCommentDao.insert.mockReturnValue({ ...DRAFT_COMMENT, startLine: 7, endLine: 7 });
+
+    await expect(
+      handleCommentAdd({ workspaceId: 'ws-1', filePath: 'a', startLine: 7, startSide: 'new', endLine: 7, endSide: 'new', text: 'valid' }),
+    ).resolves.toBeDefined();
   });
 });
 
@@ -177,7 +215,7 @@ describe('handleCommentSendAll', () => {
     const [termId, payload] = mockPtyManager.sendInput.mock.calls[0]!;
     expect(termId).toBe('term-claude');
     expect(payload).toContain('src/index.ts');
-    expect(payload).toContain('42');
+    expect(payload).toContain('src/index.ts:L5-L12');
     expect(payload).toContain('please rename this');
     expect(mockCommentDao.markSent).toHaveBeenCalledWith('ws-1');
   });
