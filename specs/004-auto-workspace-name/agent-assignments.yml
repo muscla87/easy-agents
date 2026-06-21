@@ -1,0 +1,146 @@
+# Agent Assignments
+# Feature: Auto-Generated Workspace Title
+# Generated: 2026-06-21
+# Command: /speckit-agent-assign-assign
+
+agents_scanned:
+  - name: "Backend Architect"
+    source: "project"
+    description: "Senior backend architect specializing in scalable system design, database architecture, API development, and cloud infrastructure. Builds robust, secure, performant server-side applications and microservices"
+  - name: "Frontend Developer"
+    source: "project"
+    description: "Expert frontend developer specializing in modern web technologies, React/Vue/Angular frameworks, UI implementation, and performance optimization"
+  - name: "Software Architect"
+    source: "project"
+    description: "Expert software architect specializing in system design, domain-driven design, architectural patterns, and technical decision-making for scalable, maintainable systems."
+  - name: "Database Optimizer"
+    source: "project"
+    description: "Expert database specialist focusing on schema design, query optimization, indexing strategies, and performance tuning for PostgreSQL, MySQL, and modern databases like Supabase and PlanetScale."
+  - name: "Minimal Change Engineer"
+    source: "project"
+    description: "Engineering specialist focused on minimum-viable diffs — fixes only what was asked, refuses scope creep, prefers three similar lines over a premature abstraction."
+  - name: "Code Reviewer"
+    source: "project"
+    description: "Expert code reviewer who provides constructive, actionable feedback focused on correctness, maintainability, security, and performance — not style preferences."
+  - name: "Technical Writer"
+    source: "project"
+    description: "Expert technical writer specializing in developer documentation, API references, README files, and tutorials."
+
+assignments:
+  T001:
+    agent: "Backend Architect"
+    reason: "Main-process module scaffolding — creating src/main/title/ with Node/TypeScript stubs"
+  T002:
+    agent: "default"
+    reason: "Directory creation only, no specialized engineering skill required"
+  T003:
+    agent: "Backend Architect"
+    reason: "Storage layer unit tests for workspace-dao.ts title field and setTitle method"
+  T004:
+    agent: "Minimal Change Engineer"
+    reason: "Single-line type addition to Workspace interface in entities.ts"
+  T005:
+    agent: "Minimal Change Engineer"
+    reason: "Single interface addition to ipc.ts — minimum-viable type change"
+  T006:
+    agent: "Database Optimizer"
+    reason: "SQL schema migration authoring — ALTER TABLE for new title column"
+  T007:
+    agent: "Backend Architect"
+    reason: "DAO method implementation — rowToWorkspace mapping and setTitle business logic"
+  T008:
+    agent: "Backend Architect"
+    reason: "Main-process file-system unit tests for transcript locator and slug encoding"
+  T009:
+    agent: "Backend Architect"
+    reason: "JSONL parsing unit tests — main-process data transformation logic"
+  T010:
+    agent: "Backend Architect"
+    reason: "child_process spawn unit tests for headless claude invocation and output clamping"
+  T011:
+    agent: "Backend Architect"
+    reason: "Debounce timer and in-flight guard unit tests for the scheduler"
+  T012:
+    agent: "Backend Architect"
+    reason: "Integration test requiring real DB boot (initDatabase), real spawn path, and stub claude binary"
+  T013:
+    agent: "Frontend Developer"
+    reason: "Playwright e2e test for rendered sidebar UI — frontend testing expertise"
+  T014:
+    agent: "Backend Architect"
+    reason: "File-system path encoding and JSONL locator implementation in main process"
+  T015:
+    agent: "Backend Architect"
+    reason: "JSONL parsing and character-budget trimming — main-process data pipeline"
+  T016:
+    agent: "Backend Architect"
+    reason: "Headless claude spawn via child_process — timeout, non-fatal error handling, churn-aware prompt"
+  T017:
+    agent: "Backend Architect"
+    reason: "Debounce scheduler with async pipeline, in-flight guard, and DAO/event wiring"
+  T018:
+    agent: "Backend Architect"
+    reason: "IPC handler registration mirroring pr-handlers.ts pattern — main-process wiring"
+  T019:
+    agent: "Minimal Change Engineer"
+    reason: "Single registration call added to existing ipc/index.ts — minimum-viable diff"
+  T020:
+    agent: "Minimal Change Engineer"
+    reason: "One bridge method added to preload.ts — surgical addition to existing file"
+  T021:
+    agent: "Frontend Developer"
+    reason: "Zustand store subscription and updateWorkspaceTitle action in renderer"
+  T022:
+    agent: "Frontend Developer"
+    reason: "React sidebar component edit to render title beside branch name"
+  T023:
+    agent: "Code Reviewer"
+    reason: "Manual end-to-end run-the-app verification (Constitution VI) — not new implementation"
+  T024:
+    agent: "Backend Architect"
+    reason: "Scheduler churn-path unit test — equality check gate for persist+emit"
+  T025:
+    agent: "Backend Architect"
+    reason: "Multi-evaluation integration test for stable-title and update-on-change scenarios"
+  T026:
+    agent: "Code Reviewer"
+    reason: "Verification task — confirm churn guard correctness and tests pass, not new code"
+  T027:
+    agent: "Code Reviewer"
+    reason: "Manual run-the-app verification of churn and failure-path scenarios (Constitution VI)"
+  T031:
+    agent: "Backend Architect"
+    reason: "Scheduler fire-time setting-guard unit test in tests/unit/title/title-scheduler.test.ts"
+  T032:
+    agent: "Backend Architect"
+    reason: "Settings DAO key read/write unit tests including default-null behaviour"
+  T033:
+    agent: "Backend Architect"
+    reason: "Integration test with autoWorkspaceTitles=false — verifies no setTitle called"
+  T034:
+    agent: "Minimal Change Engineer"
+    reason: "One constant added to SETTINGS_KEYS in src/shared/settings-keys.ts"
+  T035:
+    agent: "Frontend Developer"
+    reason: "Zustand settings-store extension — boolean field, fetchSettings load, setAutoWorkspaceTitles action"
+  T036:
+    agent: "Minimal Change Engineer"
+    reason: "Surgical early-return added at top of debounce-fire handler in title-scheduler.ts"
+  T037:
+    agent: "Frontend Developer"
+    reason: "New settings section in SettingsPage.tsx — React component following existing patterns"
+  T038:
+    agent: "Minimal Change Engineer"
+    reason: "Conditional render tweak in WorkspaceList.tsx — suppress title when setting is off"
+  T039:
+    agent: "Code Reviewer"
+    reason: "Manual run-the-app verification of settings toggle, persistence, and no-spawn behaviour (Constitution VI)"
+  T040:
+    agent: "default"
+    reason: "Shell command to run the full test suite — no specialised engineering skill required"
+  T041:
+    agent: "Code Reviewer"
+    reason: "Manual validation of all quickstart.md edge-path scenarios"
+  T042:
+    agent: "Code Reviewer"
+    reason: "Packaged-build smoke test — verifies runtime assets and all stories in the packaged artifact (Constitution VI)"
